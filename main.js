@@ -1,3 +1,5 @@
+/* PLIK: main.js */
+
 import * as THREE from 'three';
 import Stats from 'three/addons/libs/stats.module.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'; 
@@ -269,8 +271,11 @@ class BlockStarPlanetGame {
       this.sceneManager = new SceneManager(this.scene, this.loader.getLoadingManager(), this.blockManager);
       try { await this.sceneManager.initialize(); } catch(e) {}
 
+      const legsId = user.currentLegsId || 'legs_bee_wings';
+      const legsColor = user.currentLegsColor || '#2c3e50';
+
       this.characterManager = new CharacterManager(this.scene);
-      this.characterManager.loadCharacter();
+      this.characterManager.loadCharacter(legsColor, legsId);
       
       const safeY = this.sceneManager.getSafeY(0, 0);
       this.characterManager.character.position.set(0, safeY + 2.0, 0);
@@ -399,9 +404,12 @@ class BlockStarPlanetGame {
       dirLight.position.set(2, 5, 3); 
       previewScene.add(dirLight); 
       
+      const legsId = this.characterManager?.currentLegsId || 'legs_bee_wings';
+      const legsColor = this.characterManager?.currentBootColor || '#2c3e50';
+
       this.previewCharacter = new THREE.Group(); 
-      createBaseCharacter(this.previewCharacter); 
-      this.previewCharacter.position.y = -1; 
+      createBaseCharacter(this.previewCharacter, legsColor, false, legsId); 
+      this.previewCharacter.position.y = -0.3; 
       previewScene.add(this.previewCharacter); 
       
       const onStart = (x) => { this.isPreviewDragging = true; this.previewMouseX = x; }; 
@@ -538,11 +546,13 @@ class BlockStarPlanetGame {
 
       this.ui.onPlayerAvatarClick = () => { 
           if (this.previewCharacter) { 
-              while(this.previewCharacter.children.length > 4) { 
-                  this.previewCharacter.remove(this.previewCharacter.children[this.previewCharacter.children.length-1]); 
-              } 
+              const oldSkin = this.previewCharacter.getObjectByName('preview_skin_clone');
+              if (oldSkin) {
+                  this.previewCharacter.remove(oldSkin);
+              }
               if (this.characterManager.skinContainer) { 
                   const skinClone = this.characterManager.skinContainer.clone(); 
+                  skinClone.name = 'preview_skin_clone';
                   this.previewCharacter.add(skinClone); 
               } 
           } 
