@@ -1,10 +1,6 @@
 /* PLIK: ShopManager.js */
-import { STORAGE_KEYS } from './Config.js';
 
-// --- ZAPASOWA BAZA DANYCH (HARDCODED) ---
-// Gwarancja działania sklepu, nawet przy błędach ładowania
 const SHOP_DATA_BACKUP = [
-    // --- Klocki ---
     { id: 6, name: 'Gładki', texturePath: 'textures/gladki.png', cost: 150, category: 'block' },
     { id: 7, name: 'Karton', texturePath: 'textures/karton.png', cost: 200, category: 'block' },
     { id: 8, name: 'Dżins', texturePath: 'textures/dzins.png', cost: 300, category: 'block' },
@@ -18,21 +14,19 @@ const SHOP_DATA_BACKUP = [
     { id: 16, name: 'Granit', texturePath: 'textures/granit.png', cost: 900, category: 'block' },
     { id: 17, name: 'Cukierek', texturePath: 'textures/cukierek.png', cost: 1200, category: 'block' },
     { id: 18, name: 'ptok', texturePath: 'textures/ptok.png', cost: 6767, category: 'block' },
-    // --- Dodatki ---
     { id: 100, name: 'Parkour Start', texturePath: 'textures/beton.png', cost: 1000, category: 'addon' }, 
     { id: 101, name: 'Parkour Meta', texturePath: 'textures/drewno.png', cost: 1000, category: 'addon' },
-    // --- Panoramy nieba ---
-    { id: 200, name: 'Clouds', texturePath: 'textures/sky/clouds.png', cost: 0, category: 'sky', isSky: true }
+    { id: 200, name: 'Clouds', texturePath: 'textures/sky/clouds.png', cost: 0, category: 'sky', isSky: true },
+    { id: 'legs_bee_wings', name: 'Bee wings', texturePath: 'icons/Legs.png', cost: 0, category: 'legs', isLegs: true }
 ];
 
-// Zmienne modułowe (State)
 let CURRENT_SHOP_ITEMS = [];
 let CURRENT_OWNED_CALLBACK = null;
-let CURRENT_SKY_OWNED_CALLBACK = null; // NOWY callback dla panoram
+let CURRENT_SKY_OWNED_CALLBACK = null;
+let CURRENT_LEGS_OWNED_CALLBACK = null;
 
 const TEMPLATE = `
     <style>
-        /* GŁÓWNY KONTENER SKLEPU */
         #shop-panel .panel-content {
             background: rgba(0,0,0,0.6) !important;
             border: none !important;
@@ -45,7 +39,6 @@ const TEMPLATE = `
             pointer-events: auto;
         }
 
-        /* TYTUŁ */
         .shop-header-title {
             font-family: 'Titan One', cursive;
             color: white;
@@ -55,7 +48,6 @@ const TEMPLATE = `
             text-align: center;
         }
 
-        /* GRID MENU GŁÓWNEGO (KATEGORIE) */
         .shop-grid-container {
             display: grid;
             grid-template-columns: repeat(5, 1fr); 
@@ -65,7 +57,6 @@ const TEMPLATE = `
             padding: 10px;
         }
 
-        /* STYL PRZYCISKU KATEGORII */
         .shop-nav-item {
             display: flex;
             flex-direction: column;
@@ -91,7 +82,6 @@ const TEMPLATE = `
             padding-top: 15px;
         }
 
-        /* Niebieski odcień */
         .shop-btn-box.blue-style {
             filter: hue-rotate(10deg) brightness(1.1) drop-shadow(0 4px 4px rgba(0,0,0,0.3));
         }
@@ -119,7 +109,6 @@ const TEMPLATE = `
             padding: 0 5px;
         }
 
-        /* WIDOK LISTY PRZEDMIOTÓW */
         #shop-items-view {
             display: none; 
             width: 100%;
@@ -153,7 +142,7 @@ const TEMPLATE = `
         }
         
         .shop-item-info { display: flex; align-items: center; gap: 15px; }
-        .shop-item-thumb { width: 50px; height: 50px; background-size: cover; border: 2px solid white; border-radius: 5px; background-color: #000; }
+        .shop-item-thumb { width: 50px; height: 50px; background-size: cover; background-position: center; border: 2px solid white; border-radius: 5px; background-color: #000; }
         .shop-item-name { font-size: 18px; color: white; text-shadow: 1px 1px 0 #000; }
         
         .shop-buy-btn {
@@ -178,19 +167,16 @@ const TEMPLATE = `
     <div id="shop-panel" class="panel-modal" style="display:none;">
         <div class="panel-content">
             
-            <!-- WIDOK 1: MENU GŁÓWNE (KATEGORIE) -->
             <div id="shop-main-menu">
                 <h1 class="shop-header-title">Kup</h1>
                 <div class="shop-grid-container">
                     
-                    <!-- RZĄD 1 -->
                     <div class="shop-nav-item" id="btn-shop-blocks"><div class="shop-btn-box blue-style"><img src="icons/Blocks.png" class="shop-icon" onerror="this.src='icons/icon-build.png'"><span class="shop-label">Klocki</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-weapon"><div class="shop-btn-box blue-style"><img src="icons/Weapons.png" class="shop-icon" onerror="this.src='icons/icon-more.png'"><span class="shop-label">Broń</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-legs"><div class="shop-btn-box blue-style"><img src="icons/Legs.png" class="shop-icon" onerror="this.src='icons/icon-jump.png'"><span class="shop-label">Przedmioty dolne</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-vip"><div class="shop-btn-box blue-style"><img src="icons/vip.png" class="shop-icon" onerror="this.src='icons/vip_badge.png'"><span class="shop-label">VIP</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-pets"><div class="shop-btn-box blue-style"><img src="icons/Pets.png" class="shop-icon" onerror="this.src='icons/icon-friends.png'"><span class="shop-label">Zwierzaki</span></div></div>
 
-                    <!-- RZĄD 2 -->
                     <div class="shop-nav-item" id="btn-shop-addons"><div class="shop-btn-box blue-style"><img src="icons/WorldSpecials.png" class="shop-icon" onerror="this.src='icons/icon-newworld.png'"><span class="shop-label">Dodatki Do Światów</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-skybox"><div class="shop-btn-box blue-style"><img src="icons/Skydomes.png" class="shop-icon" onerror="this.src='icons/icon-discover.png'"><span class="shop-label">Panorama nieba</span></div></div>
                     <div class="shop-nav-item" id="btn-shop-bg"><div class="shop-btn-box blue-style"><img src="icons/Backgrounds.png" class="shop-icon" onerror="this.src='icons/icon-build.png'"><span class="shop-label">Tła</span></div></div>
@@ -199,7 +185,6 @@ const TEMPLATE = `
                 </div>
             </div>
 
-            <!-- WIDOK 2: LISTA PRZEDMIOTÓW -->
             <div id="shop-items-view">
                 <h2 id="shop-category-title" class="text-outline" style="margin-bottom:15px; font-size:24px;">Kategoria</h2>
                 <div id="shop-list-container"></div>
@@ -228,29 +213,27 @@ export class ShopManager {
 
     setupEventListeners() {
         const panel = document.getElementById('shop-panel');
-        if(panel) {
+        if (panel) {
             panel.addEventListener('click', (e) => {
-                if(e.target.id === 'shop-panel') this.close();
+                if (e.target.id === 'shop-panel') this.close();
             });
         }
 
         const backBtn = document.getElementById('btn-shop-back');
-        if(backBtn) {
+        if (backBtn) {
             backBtn.onclick = () => {
                 document.getElementById('shop-items-view').style.display = 'none';
                 document.getElementById('shop-main-menu').style.display = 'block';
             };
         }
 
-        // Kategorie działające
         this.bindCategory('btn-shop-blocks', 'block', 'Klocki');
         this.bindCategory('btn-shop-addons', 'addon', 'Dodatki Do Światów');
-        this.bindCategory('btn-shop-skybox', 'sky', 'Panoramy nieba'); // NOWA KATEGORIA
+        this.bindCategory('btn-shop-skybox', 'sky', 'Panoramy nieba');
+        this.bindCategory('btn-shop-legs', 'legs', 'Przedmioty dolne');
 
-        // Placeholdery
         const placeholders = [
             ['btn-shop-weapon', 'Broń'],
-            ['btn-shop-legs', 'Przedmioty dolne'],
             ['btn-shop-vip', 'VIP'],
             ['btn-shop-pets', 'Zwierzaki'],
             ['btn-shop-bg', 'Tła'],
@@ -262,7 +245,7 @@ export class ShopManager {
 
     bindCategory(btnId, categoryKey, title) {
         const btn = document.getElementById(btnId);
-        if(btn) {
+        if (btn) {
             btn.onclick = () => {
                 this.openCategory(categoryKey, title);
             };
@@ -271,25 +254,23 @@ export class ShopManager {
 
     bindPlaceholder(btnId, name) {
         const btn = document.getElementById(btnId);
-        if(btn) {
+        if (btn) {
             btn.onclick = () => {
                 this.ui.showMessage(`Sekcja "${name}" dostępna wkrótce!`, 'info');
             };
         }
     }
 
-    open(allBlocks, isOwnedCallback, isSkyOwnedCallback = null) {
-        // --- LOGIKA FALLBACK ---
-        // Jeśli dane przyjdą, użyj ich. Jeśli nie, użyj BACKUPU.
+    open(allBlocks, isOwnedCallback, isSkyOwnedCallback = null, isLegsOwnedCallback = null) {
         if (allBlocks && allBlocks.length > 0) {
             CURRENT_SHOP_ITEMS = allBlocks;
         } else {
-            console.warn("ShopManager: Dane z BlockManager puste/null. Używam bazy awaryjnej.");
             CURRENT_SHOP_ITEMS = SHOP_DATA_BACKUP;
         }
         
         CURRENT_OWNED_CALLBACK = isOwnedCallback;
-        CURRENT_SKY_OWNED_CALLBACK = isSkyOwnedCallback; // NOWY callback dla panoram
+        CURRENT_SKY_OWNED_CALLBACK = isSkyOwnedCallback;
+        CURRENT_LEGS_OWNED_CALLBACK = isLegsOwnedCallback;
 
         const panel = document.getElementById('shop-panel');
         if (panel) {
@@ -319,7 +300,6 @@ export class ShopManager {
         const list = document.getElementById('shop-list-container');
         list.innerHTML = '';
 
-        // Używamy zmiennej modułowej
         const itemsToRender = CURRENT_SHOP_ITEMS.length > 0 ? CURRENT_SHOP_ITEMS : SHOP_DATA_BACKUP;
 
         const filteredItems = itemsToRender.filter(item => {
@@ -333,17 +313,22 @@ export class ShopManager {
         }
 
         filteredItems.forEach(item => {
-            // Dla zwykłych bloków używamy isOwned, dla panoram isSkyOwned
-            const isOwned = item.isSky 
+            const isOwned = item.isSky
                 ? (CURRENT_SKY_OWNED_CALLBACK ? CURRENT_SKY_OWNED_CALLBACK(item.id) : false)
-                : (CURRENT_OWNED_CALLBACK ? CURRENT_OWNED_CALLBACK(item.name) : false);
+                : item.isLegs
+                    ? (CURRENT_LEGS_OWNED_CALLBACK ? CURRENT_LEGS_OWNED_CALLBACK(item.id) : false)
+                    : (CURRENT_OWNED_CALLBACK ? CURRENT_OWNED_CALLBACK(item.name) : false);
             
             const div = document.createElement('div');
             div.className = 'shop-list-item';
             
+            const thumbStyle = item.isLegs
+                ? `background-image: url('${item.texturePath}'), url('icons/Legs.png'); background-size: contain; background-repeat: no-repeat;`
+                : `background-image: url('${item.texturePath}');`;
+
             div.innerHTML = `
                 <div class="shop-item-info">
-                    <div class="shop-item-thumb" style="background-image: url('${item.texturePath}')"></div>
+                    <div class="shop-item-thumb" style="${thumbStyle}"></div>
                     <span class="shop-item-name text-outline">${item.name} ${item.isSky ? '☁️' : ''}</span>
                 </div>
                 <div class="shop-item-action">
@@ -357,30 +342,20 @@ export class ShopManager {
             if (!isOwned) {
                 const buyBtn = div.querySelector('.shop-buy-btn');
                 buyBtn.onclick = async () => {
-                    if (this.ui.onBuyBlock || this.ui.onBuySky) {
+                    if (this.ui.onBuyBlock || this.ui.onBuySky || this.ui.onBuyLegs) {
                         buyBtn.style.transform = 'scale(0.95)';
                         
-                        let success;
+                        let success = false;
                         if (item.isSky) {
-                            // Zakup panoramy
-                            if (this.ui.onBuySky) {
-                                success = await this.ui.onBuySky(item);
-                            } else {
-                                console.warn("onBuySky not defined");
-                                success = false;
-                            }
+                            if (this.ui.onBuySky) success = await this.ui.onBuySky(item);
+                        } else if (item.isLegs) {
+                            if (this.ui.onBuyLegs) success = await this.ui.onBuyLegs(item);
                         } else {
-                            // Zakup zwykłego bloku
-                            if (this.ui.onBuyBlock) {
-                                success = await this.ui.onBuyBlock(item);
-                            } else {
-                                console.warn("onBuyBlock not defined");
-                                success = false;
-                            }
+                            if (this.ui.onBuyBlock) success = await this.ui.onBuyBlock(item);
                         }
                         
                         if (success) {
-                            this.renderItems(category); // Odśwież, aby pokazać "Posiadane"
+                            this.renderItems(category);
                         } else {
                             buyBtn.style.transform = 'scale(1)';
                         }
