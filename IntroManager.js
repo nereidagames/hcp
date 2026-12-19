@@ -1,7 +1,10 @@
+/* PLIK: IntroManager.js */
+
 import * as THREE from 'three';
 import { STARTER_SKINS } from './StarterSkins.js';
 import { createBaseCharacter } from './character.js';
-import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
+import { BlockManager } from './BlockManager.js';
+import { API_BASE_URL } from './Config.js';
 
 const AUTH_HTML = `
 <style>
@@ -291,6 +294,7 @@ export class IntroManager {
         this.mapGroup = new THREE.Group();
         
         this.textureLoader = new THREE.TextureLoader();
+        this.blockHelper = new BlockManager();
         this.materials = {};
         this.sharedGeometry = new THREE.BoxGeometry(1, 1, 1);
 
@@ -304,7 +308,6 @@ export class IntroManager {
         
         this.skyMesh = null;
         this.serverStarterSkins = null;
-        this._loginFadeInterval = null;
         
         this.injectAuthHTML();
     }
@@ -420,8 +423,8 @@ export class IntroManager {
 
         this.previewCharacter = new THREE.Group();
         this.scene.add(this.previewCharacter);
-        createBaseCharacter(this.previewCharacter);
-        this.previewCharacter.position.y = 1; 
+        createBaseCharacter(this.previewCharacter, '#2c3e50', false, 'legs_bee_wings');
+        this.previewCharacter.position.y = 0.875; 
 
         this.loadLoginMap();
         this.fetchStarterSkins();
@@ -430,20 +433,20 @@ export class IntroManager {
     async fetchStarterSkins() {
         try {
             const res = await fetch(`${API_BASE_URL}/api/starter-skins`);
-            if(res.ok) {
+            if (res.ok) {
                 const data = await res.json();
-                if(Array.isArray(data) && data.length > 0) {
+                if (Array.isArray(data) && data.length > 0) {
                     this.serverStarterSkins = data.map(s => ({
                         name: s.name,
                         blocks: s.blocks_data 
                     }));
                 }
             }
-        } catch(e) {}
+        } catch (e) {}
     }
 
     async loadLoginMap() {
-        while(this.mapGroup.children.length > 0) {
+        while (this.mapGroup.children.length > 0) {
             const child = this.mapGroup.children[0];
             if (child.geometry && child.geometry !== this.sharedGeometry) child.geometry.dispose();
             this.mapGroup.remove(child);
@@ -467,7 +470,7 @@ export class IntroManager {
 
             blocksData.forEach(block => {
                 if (block.id !== undefined && !block.texturePath) {
-                    block.texturePath = `textures/block_${block.id}.png`;
+                    block.texturePath = this.blockHelper.getTextureById(block.id);
                 }
                 
                 if (!block.texturePath) return;
@@ -484,13 +487,13 @@ export class IntroManager {
                 }
             });
 
-            if (highestYAtCenter > -100) {
-                const charY = highestYAtCenter + 1.0;
+            if (highestYAtCenter > -100 && this.previewCharacter) {
+                const charY = highestYAtCenter + 0.875;
                 this.previewCharacter.position.y = charY;
-                this.defaultLookAt.y = charY + 1.0;
-                this.zoomedLookAt.y = charY + 0.8;
-                this.defaultCamPos.y = charY + 2.5;
-                this.zoomedCamPos.y = charY + 1.0;
+                this.defaultLookAt.y = charY + 0.6;
+                this.zoomedLookAt.y = charY + 0.5;
+                this.defaultCamPos.y = charY + 2.0;
+                this.zoomedCamPos.y = charY + 0.8;
                 this.targetCamPos.copy(this.defaultCamPos);
                 this.targetLookAt.copy(this.defaultLookAt);
             }
@@ -525,8 +528,8 @@ export class IntroManager {
         const dummy = new THREE.Object3D();
         
         let i = 0;
-        for(let x = -size/2; x < size/2; x++) {
-            for(let z = -size/2; z < size/2; z++) {
+        for (let x = -size / 2; x < size / 2; x++) {
+            for (let z = -size / 2; z < size / 2; z++) {
                 dummy.position.set(x, 0, z);
                 dummy.updateMatrix();
                 instancedMesh.setMatrixAt(i++, dummy.matrix);
@@ -534,7 +537,9 @@ export class IntroManager {
         }
         instancedMesh.instanceMatrix.needsUpdate = true;
         this.mapGroup.add(instancedMesh);
-        this.previewCharacter.position.y = 1.5;
+        if (this.previewCharacter) {
+            this.previewCharacter.position.y = 0.875;
+        }
     }
 
     zoomIn() {
@@ -551,24 +556,24 @@ export class IntroManager {
         const btnShowLogin = document.getElementById('btn-show-login');
         const btnShowRegister = document.getElementById('btn-show-register');
 
-        if(btnShowLogin) btnShowLogin.onclick = () => { 
+        if (btnShowLogin) btnShowLogin.onclick = () => { 
             this.showScreen('login');
             this.zoomOut(); 
         };
         
-        if(btnShowRegister) btnShowRegister.onclick = () => { 
+        if (btnShowRegister) btnShowRegister.onclick = () => { 
             this.showScreen('register');
             this.zoomIn();
         };
 
         const btnLoginCancel = document.getElementById('btn-login-cancel');
-        if(btnLoginCancel) btnLoginCancel.onclick = () => {
+        if (btnLoginCancel) btnLoginCancel.onclick = () => {
             this.showScreen('welcome');
             this.zoomOut();
         };
 
         const formLogin = document.getElementById('login-form');
-        if(formLogin) {
+        if (formLogin) {
             formLogin.onsubmit = (e) => {
                 e.preventDefault();
                 this.handleLogin();
@@ -576,7 +581,7 @@ export class IntroManager {
         }
 
         const btnRegCancel = document.getElementById('btn-register-cancel');
-        if(btnRegCancel) btnRegCancel.onclick = () => {
+        if (btnRegCancel) btnRegCancel.onclick = () => {
             this.showScreen('welcome');
             this.zoomOut();
         };
@@ -585,10 +590,10 @@ export class IntroManager {
         const arrowLeft = document.getElementById('skin-prev');
         const arrowRight = document.getElementById('skin-next');
 
-        if(arrowLeft) arrowLeft.onclick = () => this.cycleSkin(-1);
-        if(arrowRight) arrowRight.onclick = () => this.cycleSkin(1);
+        if (arrowLeft) arrowLeft.onclick = () => this.cycleSkin(-1);
+        if (arrowRight) arrowRight.onclick = () => this.cycleSkin(1);
 
-        if(formReg) {
+        if (formReg) {
             formReg.onsubmit = (e) => {
                 e.preventDefault();
                 this.handleRegister();
@@ -597,9 +602,9 @@ export class IntroManager {
     }
 
     showScreen(screenName) {
-        if(this.screens.welcome) this.screens.welcome.style.display = 'none';
-        if(this.screens.login) this.screens.login.style.display = 'none';
-        if(this.screens.register) this.screens.register.style.display = 'none';
+        if (this.screens.welcome) this.screens.welcome.style.display = 'none';
+        if (this.screens.login) this.screens.login.style.display = 'none';
+        if (this.screens.register) this.screens.register.style.display = 'none';
 
         if (screenName === 'welcome' && this.screens.welcome) this.screens.welcome.style.display = 'flex';
         if (screenName === 'login' && this.screens.login) this.screens.login.style.display = 'flex';
@@ -618,28 +623,31 @@ export class IntroManager {
     updateSkinPreview() {
         if (!this.previewCharacter) return;
 
-        for (let i = this.previewCharacter.children.length - 1; i >= 0; i--) {
-            const child = this.previewCharacter.children[i];
-            if (child.type === 'Group') {
-                while (child.children.length > 0) {
-                    const c = child.children[0];
-                    if (c.geometry && c.geometry !== this.sharedGeometry) c.geometry.dispose();
-                    child.remove(c);
-                }
-                this.previewCharacter.remove(child);
+        // Usuwamy WYŁĄCZNIE poprzednią grupę klocków skina, zostawiając model dolny (character_legs_root) na miejscu!
+        const oldSkinGroup = this.previewCharacter.getObjectByName('intro_skin_group');
+        if (oldSkinGroup) {
+            while (oldSkinGroup.children.length > 0) {
+                const c = oldSkinGroup.children[0];
+                if (c.geometry && c.geometry !== this.sharedGeometry) c.geometry.dispose();
+                oldSkinGroup.remove(c);
             }
+            this.previewCharacter.remove(oldSkinGroup);
         }
 
         const skinsList = this.serverStarterSkins || STARTER_SKINS;
         const skinData = skinsList[this.currentSkinIndex];
-        if (!skinData) return;
+        if (!skinData || !Array.isArray(skinData.blocks)) return;
 
         const skinGroup = new THREE.Group();
+        skinGroup.name = 'intro_skin_group';
         skinGroup.scale.setScalar(0.125); 
-        skinGroup.position.y = 0.5;
+        skinGroup.position.y = 0.225;
 
         skinData.blocks.forEach(b => {
-            const mat = this.getMaterial(b.texturePath);
+            const texPath = b.texturePath || (b.id !== undefined ? this.blockHelper.getTextureById(b.id) : null);
+            if (!texPath) return;
+
+            const mat = this.getMaterial(texPath);
             const mesh = new THREE.Mesh(this.sharedGeometry, mat);
             mesh.position.set(b.x, b.y, b.z);
             skinGroup.add(mesh);
@@ -744,6 +752,10 @@ export class IntroManager {
             this.previewCharacter.traverse(c => {
                 if (c.isMesh) {
                     if (c.geometry && c.geometry !== this.sharedGeometry) c.geometry.dispose();
+                    if (c.material && !Object.values(this.materials).includes(c.material)) {
+                        if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+                        else c.material.dispose();
+                    }
                 }
             });
             this.scene.remove(this.previewCharacter);
@@ -769,9 +781,9 @@ export class IntroManager {
 
         if (this.mapGroup) {
             this.scene.remove(this.mapGroup);
-            while(this.mapGroup.children.length > 0) {
+            while (this.mapGroup.children.length > 0) {
                 const child = this.mapGroup.children[0];
-                if(child.geometry && child.geometry !== this.sharedGeometry) child.geometry.dispose();
+                if (child.geometry && child.geometry !== this.sharedGeometry) child.geometry.dispose();
                 this.mapGroup.remove(child);
             }
         }
@@ -785,7 +797,7 @@ export class IntroManager {
         const ids = ['btn-show-login', 'btn-show-register', 'btn-login-cancel', 'btn-register-cancel', 'skin-prev', 'skin-next'];
         ids.forEach(id => {
             const el = document.getElementById(id);
-            if(el) el.onclick = null;
+            if (el) el.onclick = null;
         });
 
         if (this.audioManager) {
