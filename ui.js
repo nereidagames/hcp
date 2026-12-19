@@ -1,3 +1,5 @@
+/* PLIK: ui.js */
+
 import { STORAGE_KEYS } from './Config.js';
 import { modalPreview } from './ModalPreview.js';
 import { FriendsManager } from './FriendsManager.js';
@@ -176,6 +178,7 @@ export class UIManager {
     this.onShopOpen = null;
     this.onBuyBlock = null;
     this.onBuySky = null;
+    this.onBuyLegs = null;
     this.onNameSubmit = null;
     this.onSkinSelect = null; 
     this.onWorldSelect = null; 
@@ -915,8 +918,8 @@ export class UIManager {
       this.vipManager.close();
   }
   
-  populateShop(blocks, isOwnedCallback, isSkyOwnedCallback = null) { 
-      this.shopManager.open(blocks, isOwnedCallback, isSkyOwnedCallback); 
+  populateShop(blocks, isOwnedCallback, isSkyOwnedCallback = null, isLegsOwnedCallback = null) { 
+      this.shopManager.open(blocks, isOwnedCallback, isSkyOwnedCallback, isLegsOwnedCallback); 
   }
   
   formatMemberSince(dateString) { 
