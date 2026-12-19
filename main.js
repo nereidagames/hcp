@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import Stats from 'three/addons/libs/stats.module.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'; 
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createBaseCharacter } from './character.js';
 
 import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
@@ -224,20 +223,6 @@ class BlockStarPlanetGame {
   }
 
   async startGame(user, token, thumbnail) {
-      const testLoader = new GLTFLoader();
-      testLoader.load('models/legs/Legs_bee_wings.glb', (gltf) => {
-          console.log("=== STRUKTURA MODELU BEE WINGS ===");
-          console.log("Animacje:", gltf.animations.map(a => a.name));
-          gltf.scene.traverse((child) => {
-              if (child.isMesh) {
-                  console.log(`[MESH]: "${child.name}" | [MATERIAŁ]: "${child.material ? child.material.name : 'brak'}"`);
-              }
-          });
-          console.log("===================================");
-      }, undefined, (err) => {
-          console.error("Błąd ładowania modelu:", err);
-      });
-
       this.audioManager.stopLoginMusic();
       this.audioManager.playNexusMusic();
 
@@ -276,10 +261,8 @@ class BlockStarPlanetGame {
       }
       if (user.pendingXp) this.ui.updatePendingRewards(user.pendingXp);
       if (user.ownedBlocks) this.blockManager.setOwnedBlocks(user.ownedBlocks);
-      
-      if (user.ownedSkies) {
-          this.blockManager.setOwnedSkies(user.ownedSkies);
-      }
+      if (user.ownedSkies) this.blockManager.setOwnedSkies(user.ownedSkies);
+      if (user.ownedLegs) this.blockManager.setOwnedLegs(user.ownedLegs);
 
       document.querySelector('.ui-overlay').style.display = 'block';
 
@@ -514,6 +497,18 @@ class BlockStarPlanetGame {
           }
       };
 
+      this.ui.onBuyLegs = async (legsItem) => {
+          const result = await this.blockManager.buyLegs(legsItem.id, legsItem.name, legsItem.cost);
+          if (result.success) {
+              if (this.ui.showMessage) this.ui.showMessage(`Kupiono przedmiot dolny: ${legsItem.name}!`, 'success');
+              this.coinManager.updateBalance(result.newBalance);
+              return true;
+          } else {
+              if (this.ui.showMessage) this.ui.showMessage(result.message, 'error');
+              return false;
+          }
+      };
+
       this.ui.onVictoryScreenOpen = () => {
           if (this.playerController) {
               this.playerController.enabled = false;
@@ -636,9 +631,11 @@ class BlockStarPlanetGame {
 
       this.ui.onShopOpen = () => {
           const blocks = this.blockManager.getAllBlockDefinitions();
-          this.ui.populateShop(blocks, 
+          this.ui.populateShop(
+              blocks,
               (name) => this.blockManager.isOwned(name),
-              (skyId) => this.blockManager.isSkyOwned(skyId)
+              (skyId) => this.blockManager.isSkyOwned(skyId),
+              (legsId) => this.blockManager.isLegsOwned(legsId)
           );
       };
   }
@@ -651,7 +648,13 @@ class BlockStarPlanetGame {
           this.characterManager.character, 
           collidables, 
           map, 
-          { moveSpeed: 8, jumpForce: 18, gravity: 50, groundRestingY: this.sceneManager.FLOOR_TOP_Y }
+          { 
+              moveSpeed: 8, 
+              jumpForce: 18, 
+              gravity: 50, 
+              groundRestingY: this.sceneManager.FLOOR_TOP_Y,
+              playerDimensions: new THREE.Vector3(0.75, 0.75, 0.75)
+          }
       ); 
       this.playerController.setIsMobile(this.isMobile); 
   }
