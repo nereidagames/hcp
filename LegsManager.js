@@ -1,15 +1,37 @@
+/* PLIK: LegsManager.js */
+
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const LEGS_MODELS = {
+    legs_bee_wings: {
+        name: 'Bee wings',
+        path: 'models/legs/Legs_bee_wings.glb',
+        targetHeight: 1.55,
+        offsetZ: -0.15,
+        builderOffsetZ: -2.5
+    }
+};
 
 class LegsManagerClass {
     constructor() {
         this.loader = new GLTFLoader();
         this.modelCache = new Map();
-        this.defaultModelPath = 'models/legs/Legs_bee_wings.glb';
+        this.pendingLoads = new Map();
+        this.defaultLegsId = 'legs_bee_wings';
+    }
+
+    getConfig(legsId = this.defaultLegsId) {
+        return LEGS_MODELS[legsId] || LEGS_MODELS[this.defaultLegsId];
     }
 
     async preloadDefaultModel() {
-        return this.getModel(this.defaultModelPath);
+        return this.preloadModel(this.defaultLegsId);
+    }
+
+    async preloadModel(legsId = this.defaultLegsId) {
+        const config = this.getConfig(legsId);
+        return this.getModel(config.path);
     }
 
     async getModel(path) {
@@ -17,20 +39,29 @@ class LegsManagerClass {
             return this.modelCache.get(path);
         }
 
-        return new Promise((resolve, reject) => {
+        if (this.pendingLoads.has(path)) {
+            return this.pendingLoads.get(path);
+        }
+
+        const loadPromise = new Promise((resolve, reject) => {
             this.loader.load(
                 path,
                 (gltf) => {
                     this.modelCache.set(path, gltf.scene);
+                    this.pendingLoads.delete(path);
                     resolve(gltf.scene);
                 },
                 undefined,
                 (error) => {
+                    this.pendingLoads.delete(path);
                     console.error(`Błąd wczytywania modelu nóg (${path}):`, error);
                     reject(error);
                 }
             );
         });
+
+        this.pendingLoads.set(path, loadPromise);
+        return loadPromise;
     }
 
     createStaticLegsGroup(sourceScene, bootColor) {
@@ -67,18 +98,24 @@ class LegsManagerClass {
         if (oldLegs) {
             parentContainer.remove(oldLegs);
             oldLegs.traverse((c) => {
-                if (c.isMesh && c.material) {
-                    if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
-                    else c.material.dispose();
+                if (c.isMesh) {
+                    if (c.geometry) c.geometry.dispose();
+                    if (c.material) {
+                        if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+                        else c.material.dispose();
+                    }
                 }
             });
         }
 
-        const bootColor = options.bootColor !== undefined ? options.bootColor : 0x2c3e50;
+        const legsId = options.legsId || this.defaultLegsId;
+        const config = this.getConfig(legsId);
+        const bootColor = options.bootColor !== undefined ? options.bootColor : '#2c3e50';
         const isBuilder = options.isBuilder === true;
-        const legsRoot = this.createStaticLegsGroup(modelScene, bootColor);
 
-        // 1. Sprawdzenie orientacji: jeśli model leży plackiem (Z > Y), prostujemy go do pionu
+        const legsRoot = this.createStaticLegsGroup(modelScene, bootColor);
+        legsRoot.userData.legsId = legsId;
+
         let box = new THREE.Box3().setFromObject(legsRoot);
         let size = box.getSize(new THREE.Vector3());
 
@@ -89,7 +126,6 @@ class LegsManagerClass {
             size = box.getSize(new THREE.Vector3());
         }
 
-        // 2. Wykrywanie przodu i tyłu: buty mają być z przodu (-Z), skrzydła z tyłu (+Z)
         let bootsZ = 0;
         let wingsZ = 0;
         let foundBoots = false;
@@ -115,32 +151,29 @@ class LegsManagerClass {
             legsRoot.updateMatrixWorld(true);
         }
 
-        // 3. Skalowanie: skrzydła w pełnej skali (1.55m w grze, 8x w kreatorze)
         box = new THREE.Box3().setFromObject(legsRoot);
         size = box.getSize(new THREE.Vector3());
 
-        const targetHeight = isBuilder ? (1.55 * 8) : 1.55;
+        const baseHeight = options.targetHeight || config.targetHeight || 1.55;
+        const targetHeight = isBuilder ? (baseHeight * 8) : baseHeight;
         const currentHeight = Math.max(size.y, 0.001);
         const scaleFactor = targetHeight / currentHeight;
 
         legsRoot.scale.setScalar(scaleFactor);
         legsRoot.updateMatrixWorld(true);
 
-        // 4. Pozycjonowanie
         box = new THREE.Box3().setFromObject(legsRoot);
         const center = box.getCenter(new THREE.Vector3());
 
         if (isBuilder) {
-            // W KREATORZE: Buty opierają się na Y = -4.8 (pod platformą),
-            // a skrzydła wznoszą się z tyłu (Z = -2.5) za siatką budowania
+            const bOffsetZ = config.builderOffsetZ !== undefined ? config.builderOffsetZ : -2.5;
             legsRoot.position.x = -center.x;
-            legsRoot.position.z = -center.z - 2.5;
+            legsRoot.position.z = -center.z + bOffsetZ;
             legsRoot.position.y = -box.min.y - 4.8;
         } else {
-            // W GRZE: Buty stoją na ziemi (Y = -0.375),
-            // a skrzydła wznoszą się z tyłu za plecami postaci
+            const gOffsetZ = config.offsetZ !== undefined ? config.offsetZ : -0.15;
             legsRoot.position.x = -center.x;
-            legsRoot.position.z = -center.z - 0.15;
+            legsRoot.position.z = -center.z + gOffsetZ;
             legsRoot.position.y = -box.min.y - 0.375;
         }
 
