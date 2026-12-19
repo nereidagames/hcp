@@ -24,22 +24,28 @@ const MASTER_BLOCK_LIST = [
     { id: 100, name: 'Parkour Start', texturePath: 'textures/beton.png', cost: 1000, category: 'addon' }, 
     { id: 101, name: 'Parkour Meta', texturePath: 'textures/drewno.png', cost: 1000, category: 'addon' },
     
-    { id: 200, name: 'Clouds', texturePath: 'textures/sky/clouds.png', cost: 0, category: 'sky', isSky: true }
+    { id: 200, name: 'Clouds', texturePath: 'textures/sky/clouds.png', cost: 0, category: 'sky', isSky: true },
+
+    { id: 'legs_bee_wings', name: 'Bee wings', texturePath: 'icons/Legs.png', modelPath: 'models/legs/Legs_bee_wings.glb', cost: 0, category: 'legs', isLegs: true }
 ];
 
 export class BlockManager {
     constructor() {
         this.ownedBlocks = new Set();
         this.ownedSkies = new Set();
+        this.ownedLegs = new Set();
     }
 
     load() {
         MASTER_BLOCK_LIST.forEach(block => {
-            if (block.cost === 0 && block.category !== 'sky') {
+            if (block.cost === 0 && !block.isSky && !block.isLegs) {
                 this.ownedBlocks.add(block.name);
             }
             if (block.isSky && block.cost === 0) {
                 this.ownedSkies.add(block.id);
+            }
+            if (block.isLegs && block.cost === 0) {
+                this.ownedLegs.add(block.id);
             }
         });
     }
@@ -50,7 +56,7 @@ export class BlockManager {
         }
         
         MASTER_BLOCK_LIST.forEach(block => {
-            if (block.cost === 0 && block.category !== 'sky') this.ownedBlocks.add(block.name);
+            if (block.cost === 0 && !block.isSky && !block.isLegs) this.ownedBlocks.add(block.name);
         });
 
         if (Array.isArray(blocksArray)) {
@@ -66,7 +72,19 @@ export class BlockManager {
         this.ownedSkies.add(200);
 
         if (Array.isArray(skiesArray)) {
-            skiesArray.forEach(skyId => this.ownedSkies.add(parseInt(skyId)));
+            skiesArray.forEach(skyId => this.ownedSkies.add(parseInt(skyId, 10)));
+        }
+    }
+
+    setOwnedLegs(legsArray) {
+        if (typeof legsArray === 'string') {
+            try { legsArray = JSON.parse(legsArray); } catch (e) { legsArray = []; }
+        }
+
+        this.ownedLegs.add('legs_bee_wings');
+
+        if (Array.isArray(legsArray)) {
+            legsArray.forEach(legsId => this.ownedLegs.add(legsId));
         }
     }
 
@@ -75,14 +93,18 @@ export class BlockManager {
     }
     
     isSkyOwned(skyId) {
-        return this.ownedSkies.has(parseInt(skyId));
+        return this.ownedSkies.has(parseInt(skyId, 10));
+    }
+
+    isLegsOwned(legsId) {
+        return this.ownedLegs.has(legsId);
     }
 
     getIdByTexture(texturePath, blockName) {
         if (blockName === 'Parkour Start') return 100;
         if (blockName === 'Parkour Meta') return 101;
         if (blockName === 'Clouds') return 200;
-        const block = MASTER_BLOCK_LIST.find(b => b.texturePath === texturePath && b.category !== 'addon' && !b.isSky);
+        const block = MASTER_BLOCK_LIST.find(b => b.texturePath === texturePath && b.category !== 'addon' && !b.isSky && !b.isLegs);
         return block ? block.id : 1; 
     }
 
@@ -102,6 +124,10 @@ export class BlockManager {
     
     getSkyById(id) {
         return MASTER_BLOCK_LIST.find(b => b.id === id && b.isSky);
+    }
+
+    getLegsById(id) {
+        return MASTER_BLOCK_LIST.find(b => b.id === id && b.isLegs);
     }
 
     async buyBlock(blockName, cost) {
@@ -162,8 +188,37 @@ export class BlockManager {
         }
     }
 
+    async buyLegs(legsId, name, cost) {
+        if (this.isLegsOwned(legsId)) return { success: false, message: "Już posiadasz ten przedmiot dolny." };
+
+        const token = localStorage.getItem(STORAGE_KEYS.JWT_TOKEN);
+        if (!token) return { success: false, message: "Błąd autoryzacji." };
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/shop/buy-legs`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ legsId, name, cost })
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                this.setOwnedLegs(data.ownedLegs);
+                return { success: true, newBalance: data.newBalance };
+            } else {
+                return { success: false, message: data.message || "Błąd zakupu." };
+            }
+        } catch (error) {
+            return { success: false, message: "Błąd sieci." };
+        }
+    }
+
     getOwnedBlockTypes() {
-        return MASTER_BLOCK_LIST.filter(block => this.isOwned(block.name) && !block.isSky);
+        return MASTER_BLOCK_LIST.filter(block => this.isOwned(block.name) && !block.isSky && !block.isLegs);
     }
 
     getOwnedByCategory(category) {
@@ -172,6 +227,10 @@ export class BlockManager {
     
     getOwnedSkies() {
         return MASTER_BLOCK_LIST.filter(block => block.isSky && this.isSkyOwned(block.id));
+    }
+
+    getOwnedLegs() {
+        return MASTER_BLOCK_LIST.filter(block => block.isLegs && this.isLegsOwned(block.id));
     }
 
     getAllBlockDefinitions() {
