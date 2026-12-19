@@ -1,26 +1,36 @@
+/* PLIK: character.js */
+
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { LegsManager } from './LegsManager.js';
 import { STARTER_SKINS } from './StarterSkins.js';
 
-export function createBaseCharacter(parentContainer, bootColor = 0x2c3e50, isBuilder = false) {
-    const tempLegs = new THREE.Group();
-    tempLegs.name = 'character_legs_root';
-    const legMat = new THREE.MeshBasicMaterial({ color: bootColor });
-    const legGeo = new THREE.BoxGeometry(0.25, 0.6, 0.25);
-    
-    const leftLeg = new THREE.Mesh(legGeo, legMat);
-    leftLeg.position.set(-0.15, -0.075, 0);
-    tempLegs.add(leftLeg);
+export function createBaseCharacter(
+    parentContainer,
+    bootColor = '#2c3e50',
+    isBuilder = false,
+    legsId = 'legs_bee_wings'
+) {
+    if (!parentContainer.getObjectByName('character_legs_root')) {
+        const tempLegs = new THREE.Group();
+        tempLegs.name = 'character_legs_root';
+        const legMat = new THREE.MeshBasicMaterial({ color: bootColor });
+        const legGeo = new THREE.BoxGeometry(0.25, 0.6, 0.25);
+        
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(-0.15, -0.075, 0);
+        tempLegs.add(leftLeg);
 
-    const rightLeg = new THREE.Mesh(legGeo, legMat);
-    rightLeg.position.set(0.15, -0.075, 0);
-    tempLegs.add(rightLeg);
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(0.15, -0.075, 0);
+        tempLegs.add(rightLeg);
 
-    parentContainer.add(tempLegs);
+        parentContainer.add(tempLegs);
+    }
 
-    LegsManager.preloadDefaultModel().then((modelScene) => {
+    LegsManager.preloadModel(legsId).then((modelScene) => {
         LegsManager.attachLegs(parentContainer, modelScene, {
+            legsId: legsId,
             bootColor: bootColor,
             isBuilder: isBuilder
         });
@@ -38,9 +48,14 @@ export class CharacterManager {
     this.tempCenter = new THREE.Vector3();
     this.sharedBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
     this.lastVisibilityState = true;
+    this.currentLegsId = 'legs_bee_wings';
+    this.currentBootColor = '#2c3e50';
   }
   
-  loadCharacter(bootColor = 0x2c3e50) {
+  loadCharacter(bootColor = '#2c3e50', legsId = 'legs_bee_wings') {
+    this.currentBootColor = bootColor;
+    this.currentLegsId = legsId;
+
     if (this.character) {
         if (this.character.chatBubble) {
             if (this.character.chatBubble.element && this.character.chatBubble.element.parentNode) {
@@ -54,11 +69,8 @@ export class CharacterManager {
     }
 
     this.character = new THREE.Group();
-    createBaseCharacter(this.character, bootColor, false);
+    createBaseCharacter(this.character, bootColor, false, legsId);
     
-    // Tułów i głowa: wysokość 1.0m (8 klocków * 0.125), zaczynają się na pasie (Y = +0.225)
-    // Spód butów jest na Y = -0.375, a czubek głowy na Y = +1.225. Łącznie = 1.6m!
-    // Hitbox ma wysokość 0.75m (-0.375 do +0.375), więc od Y = +0.375 postać przenika sufity 1x1!
     this.skinContainer.scale.setScalar(0.125);
     this.skinContainer.position.set(0, 0.225, 0); 
     
@@ -73,7 +85,24 @@ export class CharacterManager {
     this.setupShadow();
   }
 
+  setLegsModel(legsId, bootColor = this.currentBootColor) {
+      this.currentLegsId = legsId || 'legs_bee_wings';
+      this.currentBootColor = bootColor;
+      if (!this.character) return;
+
+      LegsManager.preloadModel(this.currentLegsId).then((modelScene) => {
+          if (this.character) {
+              LegsManager.attachLegs(this.character, modelScene, {
+                  legsId: this.currentLegsId,
+                  bootColor: this.currentBootColor,
+                  isBuilder: false
+              });
+          }
+      }).catch(() => {});
+  }
+
   setBootColor(colorHex) {
+      this.currentBootColor = colorHex;
       if (!this.character) return;
       const legs = this.character.getObjectByName('character_legs_root');
       if (legs) {
