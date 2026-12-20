@@ -163,12 +163,6 @@ class BlockStarPlanetGame {
   }
 
   handleInitialLoadingSequence() {
-      this.emergencyTimeout = setTimeout(() => {
-          if (!this.isGameRunning) {
-              this.onAssetsLoaded();
-          }
-      }, 7000);
-
       setTimeout(() => {
           const studioScreen = document.getElementById('studio-screen');
           const loadingScreen = document.getElementById('loading-screen');
@@ -178,12 +172,24 @@ class BlockStarPlanetGame {
               setTimeout(() => {
                   studioScreen.style.display = 'none';
                   if (loadingScreen) loadingScreen.style.display = 'flex';
+
+                  this.emergencyTimeout = setTimeout(() => {
+                      if (!this.isGameRunning) {
+                          this.onAssetsLoaded();
+                      }
+                  }, 7000);
+
                   this.loader.preload();
               }, 500);
           } else {
+              this.emergencyTimeout = setTimeout(() => {
+                  if (!this.isGameRunning) {
+                      this.onAssetsLoaded();
+                  }
+              }, 7000);
               this.loader.preload();
           }
-      }, 1000);
+      }, 10000);
   }
 
   onAssetsLoaded() {
