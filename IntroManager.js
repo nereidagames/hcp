@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { STARTER_SKINS } from './StarterSkins.js';
 import { createBaseCharacter } from './character.js';
+import { LegsManager } from './LegsManager.js';
 import { BlockManager } from './BlockManager.js';
 import { API_BASE_URL } from './Config.js';
 
@@ -277,7 +278,7 @@ export class IntroManager {
     constructor(gameCore, uiManager, onLoginSuccess, audioManager) {
         this.core = gameCore;
         this.ui = uiManager;
-        this.onLoginSuccess = onLoginSuccess; 
+        this.onLoginSuccess = onLoginSuccess;
         this.audioManager = audioManager;
 
         this.scene = gameCore.scene;
@@ -288,30 +289,33 @@ export class IntroManager {
         this.previewCharacter = null;
         this.introAnimId = null;
         this.isIntroActive = false;
+        this.isPrepared = false;
+        this.preparePromise = null;
 
         this.screens = {};
 
         this.mapGroup = new THREE.Group();
-        
+
         this.textureLoader = new THREE.TextureLoader();
         this.blockHelper = new BlockManager();
         this.materials = {};
+        this.materialPromises = {};
         this.sharedGeometry = new THREE.BoxGeometry(1, 1, 1);
 
-        this.defaultCamPos = new THREE.Vector3(0, 5.0, 10.0); 
-        this.defaultLookAt = new THREE.Vector3(0, 2.0, 0); 
+        this.defaultCamPos = new THREE.Vector3(0, 5.0, 10.0);
+        this.defaultLookAt = new THREE.Vector3(0, 2.0, 0);
         this.zoomedCamPos = new THREE.Vector3(0, 2.0, 3.5);
-        this.zoomedLookAt = new THREE.Vector3(0, 1.5, 0); 
+        this.zoomedLookAt = new THREE.Vector3(0, 1.5, 0);
         this.targetCamPos = this.defaultCamPos.clone();
         this.currentLookAt = this.defaultLookAt.clone();
         this.targetLookAt = this.defaultLookAt.clone();
-        
+
         this.skyMesh = null;
         this.serverStarterSkins = null;
-        
+
         this.injectAuthHTML();
     }
-    
+
     injectAuthHTML() {
         const authLayer = document.getElementById('auth-layer');
         if (authLayer && authLayer.innerHTML.trim() === '') {
@@ -336,53 +340,188 @@ export class IntroManager {
         };
     }
 
-    start() {
+    async fetchJsonWithTimeout(url, timeoutMs = 15000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(url, { signal: controller.signal });
+            if (!res.ok) return null;
+            return await res.json();
+        } catch (e) {
+            return null;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    /**
+     * FAZA 3: Pełne asynchroniczne przygotowanie sceny 3D pod ekranem ładowania BSP:
+     * 1. Pobiera /api/login-map i /api/starter-skins równolegle.
+     * 2. Ładuje tekstury i buduje InstancedMesh dla podłogi i otoczenia.
+     * 3. Wczytuje panoramę nieba, model nóg (Legs_bee_wings.glb) oraz klocki startera.
+     * 4. Kompiluje shadery i renderuje pierwszą klatkę, aby uniknąć przycięcia.
+     */
+    async prepare({ onProgress = null, onReady = null } = {}) {
+        if (this.isPrepared) {
+            if (onProgress) onProgress(100);
+            if (onReady) onReady();
+            return;
+        }
+        if (this.preparePromise) {
+            return this.preparePromise;
+        }
+
+        const report = (percent, text = null) => {
+            if (typeof onProgress === 'function') {
+                onProgress(percent, text);
+            }
+        };
+
+        this.preparePromise = (async () => {
+            // 1. Światło i baza sceny
+            report(10);
+            this.resetCameraDefaults();
+            this.setupLightingAndContainers();
+
+            // 2. Równoległe pobranie mapy logowania i skórek startowych z API
+            report(25);
+            const [loginMapBlocks, starterSkinsData] = await Promise.all([
+                this.fetchJsonWithTimeout(`${API_BASE_URL}/api/login-map`),
+                this.fetchJsonWithTimeout(`${API_BASE_URL}/api/starter-skins`)
+            ]);
+
+            if (Array.isArray(starterSkinsData) && starterSkinsData.length > 0) {
+                this.serverStarterSkins = starterSkinsData.map((s) => ({
+                    name: s.name,
+                    blocks: s.blocks_data
+                }));
+            }
+
+            // 3. Panorama nieba (wczytana z cache HTTP)
+            report(45);
+            await this.setupSkyAsync();
+
+            // 4. Budowanie InstancedMesh mapy logowania oraz czekanie na tekstury
+            report(65);
+            await this.buildLoginMapAsync(loginMapBlocks);
+
+            // 5. Wczytanie modelu nóg i nałożenie pierwszego starter skina
+            report(80);
+            await this.setupCharacterAsync();
+            await this.updateSkinPreviewAsync();
+
+            // Ustawienie kamery na docelowe kadrowanie (bez skoku w pierwszej klatce)
+            this.camera.position.copy(this.defaultCamPos);
+            this.currentLookAt.copy(this.defaultLookAt);
+            this.targetCamPos.copy(this.defaultCamPos);
+            this.targetLookAt.copy(this.defaultLookAt);
+            this.camera.lookAt(this.currentLookAt);
+
+            // 6. Kompilacja shaderów i wyrenderowanie pierwszej klatki
+            report(95);
+            if (typeof this.renderer.compile === 'function') {
+                this.renderer.compile(this.scene, this.camera);
+            }
+            this.core.render(this.scene);
+
+            this.isPrepared = true;
+            report(100);
+            if (typeof onReady === 'function') {
+                onReady();
+            }
+        })();
+
+        try {
+            await this.preparePromise;
+        } finally {
+            this.preparePromise = null;
+        }
+    }
+
+    /**
+     * Odkrywa UI logowania/rejestracji i uruchamia pętlę animacji obracającej się postaci.
+     * Wywoływane tuż przed zgaszeniem ekranu ładowania BSP (brak migania czarnego tła).
+     */
+    reveal() {
         this.isIntroActive = true;
-        
+
         const authScreen = document.getElementById('auth-screen');
         if (authScreen) authScreen.style.display = 'flex';
 
         this.refreshElements();
-        this.setupScene();
         this.setupEvents();
         this.showScreen('welcome');
-        this.updateSkinPreview();
-
-        this.setupSky();
 
         if (this.audioManager) {
             this.audioManager.playLoginMusic();
         }
 
-        this.animate();
+        if (!this.introAnimId) {
+            this.animate();
+        }
     }
 
-    setupSky() {
+    /**
+     * Zachowana metoda start() – działa zarówno jako samodzielny fallback,
+     * jak i po wywołaniu prepare().
+     */
+    async start(options = {}) {
+        const { onProgress = null, onReady = null, autoReveal = true } = options;
+        if (!this.isPrepared) {
+            await this.prepare({ onProgress, onReady });
+        } else if (typeof onReady === 'function') {
+            onReady();
+        }
+        if (autoReveal) {
+            this.reveal();
+        }
+    }
+
+    resetCameraDefaults() {
+        this.defaultCamPos.set(0, 5.0, 10.0);
+        this.defaultLookAt.set(0, 2.0, 0);
+        this.zoomedCamPos.set(0, 2.0, 3.5);
+        this.zoomedLookAt.set(0, 1.5, 0);
+        this.targetCamPos.copy(this.defaultCamPos);
+        this.currentLookAt.copy(this.defaultLookAt);
+        this.targetLookAt.copy(this.defaultLookAt);
+    }
+
+    setupLightingAndContainers() {
+        if (this.mapGroup.parent) this.scene.remove(this.mapGroup);
+        if (this.previewCharacter) {
+            this.scene.remove(this.previewCharacter);
+            this.previewCharacter = null;
+        }
         if (this.skyMesh) {
             this.scene.remove(this.skyMesh);
-            if (this.skyMesh.geometry) this.skyMesh.geometry.dispose();
-            if (this.skyMesh.material) {
-                if (Array.isArray(this.skyMesh.material)) {
-                    this.skyMesh.material.forEach(m => {
-                        if (m.map) m.map.dispose();
-                        m.dispose();
-                    });
-                } else {
-                    if (this.skyMesh.material.map) this.skyMesh.material.map.dispose();
-                    this.skyMesh.material.dispose();
-                }
-            }
-            this.skyMesh = null;
         }
 
-        const geometry = new THREE.SphereGeometry(500, 60, 40);
-        const texture = this.textureLoader.load('textures/sky/clouds.png');
-        const material = new THREE.MeshBasicMaterial({
-            map: texture,
-            side: THREE.BackSide
+        this.scene.add(this.mapGroup);
+
+        let amb = this.scene.children.find((c) => c instanceof THREE.AmbientLight);
+        if (!amb) {
+            amb = new THREE.AmbientLight(0xffffff, 0.7);
+            this.scene.add(amb);
+        }
+
+        let dir = this.scene.children.find((c) => c instanceof THREE.DirectionalLight);
+        if (!dir) {
+            dir = new THREE.DirectionalLight(0xffffff, 0.8);
+            dir.position.set(10, 20, 10);
+            this.scene.add(dir);
+        }
+    }
+
+    loadTextureRawAsync(url) {
+        return new Promise((resolve) => {
+            this.textureLoader.load(
+                url,
+                (texture) => resolve(texture),
+                undefined,
+                () => resolve(null)
+            );
         });
-        this.skyMesh = new THREE.Mesh(geometry, material);
-        this.scene.add(this.skyMesh);
     }
 
     getMaterial(texturePath) {
@@ -395,138 +534,153 @@ export class IntroManager {
         return this.materials[texturePath];
     }
 
-    setupScene() {
-        this.camera.position.copy(this.defaultCamPos);
-        this.camera.lookAt(this.defaultLookAt);
-        this.targetCamPos.copy(this.defaultCamPos);
-        this.currentLookAt.copy(this.defaultLookAt);
-        this.targetLookAt.copy(this.defaultLookAt);
-
-        if (this.mapGroup.parent) this.scene.remove(this.mapGroup);
-        if (this.previewCharacter) this.scene.remove(this.previewCharacter);
-        if (this.skyMesh) this.scene.remove(this.skyMesh);
-
-        this.scene.add(this.mapGroup);
-
-        let amb = this.scene.children.find(c => c instanceof THREE.AmbientLight);
-        if (!amb) {
-            amb = new THREE.AmbientLight(0xffffff, 0.7);
-            this.scene.add(amb);
+    getMaterialAsync(texturePath) {
+        if (this.materials[texturePath]) {
+            return Promise.resolve(this.materials[texturePath]);
         }
-        
-        let dir = this.scene.children.find(c => c instanceof THREE.DirectionalLight);
-        if (!dir) {
-            dir = new THREE.DirectionalLight(0xffffff, 0.8);
-            dir.position.set(10, 20, 10);
-            this.scene.add(dir);
+        if (this.materialPromises[texturePath]) {
+            return this.materialPromises[texturePath];
         }
 
-        this.previewCharacter = new THREE.Group();
-        this.scene.add(this.previewCharacter);
-        createBaseCharacter(this.previewCharacter, '#2c3e50', false, 'legs_bee_wings');
-        this.previewCharacter.position.y = 0.875; 
+        this.materialPromises[texturePath] = new Promise((resolve) => {
+            this.textureLoader.load(
+                texturePath,
+                (tex) => {
+                    tex.magFilter = THREE.NearestFilter;
+                    tex.minFilter = THREE.NearestFilter;
+                    const mat = new THREE.MeshBasicMaterial({ map: tex });
+                    this.materials[texturePath] = mat;
+                    delete this.materialPromises[texturePath];
+                    resolve(mat);
+                },
+                undefined,
+                () => {
+                    const fallbackMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    this.materials[texturePath] = fallbackMat;
+                    delete this.materialPromises[texturePath];
+                    resolve(fallbackMat);
+                }
+            );
+        });
 
-        this.loadLoginMap();
-        this.fetchStarterSkins();
+        return this.materialPromises[texturePath];
     }
 
-    async fetchStarterSkins() {
-        try {
-            const res = await fetch(`${API_BASE_URL}/api/starter-skins`);
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
-                    this.serverStarterSkins = data.map(s => ({
-                        name: s.name,
-                        blocks: s.blocks_data 
-                    }));
+    async setupSkyAsync() {
+        if (this.skyMesh) {
+            this.scene.remove(this.skyMesh);
+            if (this.skyMesh.geometry) this.skyMesh.geometry.dispose();
+            if (this.skyMesh.material) {
+                if (Array.isArray(this.skyMesh.material)) {
+                    this.skyMesh.material.forEach((m) => {
+                        if (m.map) m.map.dispose();
+                        m.dispose();
+                    });
+                } else {
+                    if (this.skyMesh.material.map) this.skyMesh.material.map.dispose();
+                    this.skyMesh.material.dispose();
                 }
             }
-        } catch (e) {}
+            this.skyMesh = null;
+        }
+
+        const geometry = new THREE.SphereGeometry(500, 60, 40);
+        const texture = await this.loadTextureRawAsync('textures/sky/clouds.png');
+        const material = new THREE.MeshBasicMaterial({
+            map: texture || undefined,
+            color: texture ? 0xffffff : 0x87CEEB,
+            side: THREE.BackSide
+        });
+        this.skyMesh = new THREE.Mesh(geometry, material);
+        this.scene.add(this.skyMesh);
     }
 
-    async loadLoginMap() {
+    clearMapGroup() {
         while (this.mapGroup.children.length > 0) {
             const child = this.mapGroup.children[0];
-            if (child.geometry && child.geometry !== this.sharedGeometry) child.geometry.dispose();
+            if (child.isInstancedMesh && typeof child.dispose === 'function') {
+                child.dispose();
+            }
+            if (child.geometry && child.geometry !== this.sharedGeometry) {
+                child.geometry.dispose();
+            }
             this.mapGroup.remove(child);
-        }
-
-        try {
-            const res = await fetch(`${API_BASE_URL}/api/login-map`);
-            let blocksData = [];
-            
-            if (res.ok) {
-                blocksData = await res.json();
-            }
-
-            if (!Array.isArray(blocksData) || blocksData.length === 0) {
-                this.createDefaultFloor();
-                return;
-            }
-
-            const blocksByTexture = {};
-            let highestYAtCenter = -100;
-
-            blocksData.forEach(block => {
-                if (block.id !== undefined && !block.texturePath) {
-                    block.texturePath = this.blockHelper.getTextureById(block.id);
-                }
-                
-                if (!block.texturePath) return;
-                
-                if (!blocksByTexture[block.texturePath]) {
-                    blocksByTexture[block.texturePath] = [];
-                }
-                blocksByTexture[block.texturePath].push(block);
-
-                if (Math.abs(block.x) < 0.6 && Math.abs(block.z) < 0.6) {
-                    if (block.y > highestYAtCenter) {
-                        highestYAtCenter = block.y;
-                    }
-                }
-            });
-
-            if (highestYAtCenter > -100 && this.previewCharacter) {
-                const charY = highestYAtCenter + 0.875;
-                this.previewCharacter.position.y = charY;
-                this.defaultLookAt.y = charY + 0.6;
-                this.zoomedLookAt.y = charY + 0.5;
-                this.defaultCamPos.y = charY + 2.0;
-                this.zoomedCamPos.y = charY + 0.8;
-                this.targetCamPos.copy(this.defaultCamPos);
-                this.targetLookAt.copy(this.defaultLookAt);
-            }
-
-            const dummy = new THREE.Object3D();
-
-            for (const [texturePath, blocks] of Object.entries(blocksByTexture)) {
-                const material = this.getMaterial(texturePath);
-                const instancedMesh = new THREE.InstancedMesh(this.sharedGeometry, material, blocks.length);
-                instancedMesh.castShadow = false;
-                instancedMesh.receiveShadow = false;
-
-                blocks.forEach((block, index) => {
-                    dummy.position.set(block.x, block.y, block.z);
-                    dummy.updateMatrix();
-                    instancedMesh.setMatrixAt(index, dummy.matrix);
-                });
-
-                instancedMesh.instanceMatrix.needsUpdate = true;
-                this.mapGroup.add(instancedMesh);
-            }
-
-        } catch (e) {
-            this.createDefaultFloor();
         }
     }
 
-    createDefaultFloor() {
-        const mat = this.getMaterial('textures/trawa.png');
+    async buildLoginMapAsync(blocksData) {
+        this.clearMapGroup();
+
+        if (!Array.isArray(blocksData) || blocksData.length === 0) {
+            await this.createDefaultFloorAsync();
+            return;
+        }
+
+        const blocksByTexture = {};
+        let highestYAtCenter = -100;
+
+        blocksData.forEach((block) => {
+            if (block.id !== undefined && !block.texturePath) {
+                block.texturePath = this.blockHelper.getTextureById(block.id);
+            }
+            if (!block.texturePath) return;
+
+            if (!blocksByTexture[block.texturePath]) {
+                blocksByTexture[block.texturePath] = [];
+            }
+            blocksByTexture[block.texturePath].push(block);
+
+            if (Math.abs(block.x) < 0.6 && Math.abs(block.z) < 0.6) {
+                if (block.y > highestYAtCenter) {
+                    highestYAtCenter = block.y;
+                }
+            }
+        });
+
+        const textureEntries = Object.entries(blocksByTexture);
+        if (textureEntries.length === 0) {
+            await this.createDefaultFloorAsync();
+            return;
+        }
+
+        // Preload wszystkich tekstur mapy równolegle przed budową InstancedMesh
+        await Promise.all(textureEntries.map(([texturePath]) => this.getMaterialAsync(texturePath)));
+
+        const dummy = new THREE.Object3D();
+
+        for (const [texturePath, blocks] of textureEntries) {
+            const material = this.getMaterial(texturePath);
+            const instancedMesh = new THREE.InstancedMesh(this.sharedGeometry, material, blocks.length);
+            instancedMesh.castShadow = false;
+            instancedMesh.receiveShadow = false;
+
+            blocks.forEach((block, index) => {
+                dummy.position.set(block.x, block.y, block.z);
+                dummy.updateMatrix();
+                instancedMesh.setMatrixAt(index, dummy.matrix);
+            });
+
+            instancedMesh.instanceMatrix.needsUpdate = true;
+            this.mapGroup.add(instancedMesh);
+        }
+
+        this.spawnY = highestYAtCenter > -100 ? highestYAtCenter + 0.875 : 0.875;
+        if (highestYAtCenter > -100) {
+            this.defaultLookAt.y = this.spawnY + 0.6;
+            this.zoomedLookAt.y = this.spawnY + 0.5;
+            this.defaultCamPos.y = this.spawnY + 2.0;
+            this.zoomedCamPos.y = this.spawnY + 0.8;
+            this.targetCamPos.copy(this.defaultCamPos);
+            this.targetLookAt.copy(this.defaultLookAt);
+        }
+    }
+
+    async createDefaultFloorAsync() {
+        const mat = await this.getMaterialAsync('textures/trawa.png');
         const size = 10;
         const instancedMesh = new THREE.InstancedMesh(this.sharedGeometry, mat, size * size);
         const dummy = new THREE.Object3D();
-        
+
         let i = 0;
         for (let x = -size / 2; x < size / 2; x++) {
             for (let z = -size / 2; z < size / 2; z++) {
@@ -537,8 +691,28 @@ export class IntroManager {
         }
         instancedMesh.instanceMatrix.needsUpdate = true;
         this.mapGroup.add(instancedMesh);
+        this.spawnY = 0.875;
+    }
+
+    async setupCharacterAsync() {
         if (this.previewCharacter) {
-            this.previewCharacter.position.y = 0.875;
+            this.scene.remove(this.previewCharacter);
+        }
+
+        this.previewCharacter = new THREE.Group();
+        this.previewCharacter.position.y = this.spawnY !== undefined ? this.spawnY : 0.875;
+        this.scene.add(this.previewCharacter);
+
+        try {
+            const modelScene = await LegsManager.preloadModel('legs_bee_wings');
+            LegsManager.attachLegs(this.previewCharacter, modelScene, {
+                legsId: 'legs_bee_wings',
+                bootColor: '#2c3e50',
+                isBuilder: false
+            });
+        } catch (e) {
+            // Fallback do podstawowych nóg, jeśli model nie mógł się wczytać
+            createBaseCharacter(this.previewCharacter, '#2c3e50', false, 'legs_bee_wings');
         }
     }
 
@@ -556,21 +730,27 @@ export class IntroManager {
         const btnShowLogin = document.getElementById('btn-show-login');
         const btnShowRegister = document.getElementById('btn-show-register');
 
-        if (btnShowLogin) btnShowLogin.onclick = () => { 
-            this.showScreen('login');
-            this.zoomOut(); 
-        };
-        
-        if (btnShowRegister) btnShowRegister.onclick = () => { 
-            this.showScreen('register');
-            this.zoomIn();
-        };
+        if (btnShowLogin) {
+            btnShowLogin.onclick = () => {
+                this.showScreen('login');
+                this.zoomOut();
+            };
+        }
+
+        if (btnShowRegister) {
+            btnShowRegister.onclick = () => {
+                this.showScreen('register');
+                this.zoomIn();
+            };
+        }
 
         const btnLoginCancel = document.getElementById('btn-login-cancel');
-        if (btnLoginCancel) btnLoginCancel.onclick = () => {
-            this.showScreen('welcome');
-            this.zoomOut();
-        };
+        if (btnLoginCancel) {
+            btnLoginCancel.onclick = () => {
+                this.showScreen('welcome');
+                this.zoomOut();
+            };
+        }
 
         const formLogin = document.getElementById('login-form');
         if (formLogin) {
@@ -581,10 +761,12 @@ export class IntroManager {
         }
 
         const btnRegCancel = document.getElementById('btn-register-cancel');
-        if (btnRegCancel) btnRegCancel.onclick = () => {
-            this.showScreen('welcome');
-            this.zoomOut();
-        };
+        if (btnRegCancel) {
+            btnRegCancel.onclick = () => {
+                this.showScreen('welcome');
+                this.zoomOut();
+            };
+        }
 
         const formReg = document.getElementById('register-form');
         const arrowLeft = document.getElementById('skin-prev');
@@ -613,17 +795,15 @@ export class IntroManager {
 
     cycleSkin(dir) {
         const skinsList = this.serverStarterSkins || STARTER_SKINS;
-        
+
         this.currentSkinIndex += dir;
         if (this.currentSkinIndex < 0) this.currentSkinIndex = skinsList.length - 1;
         if (this.currentSkinIndex >= skinsList.length) this.currentSkinIndex = 0;
         this.updateSkinPreview();
     }
 
-    updateSkinPreview() {
+    clearCurrentSkinGroup() {
         if (!this.previewCharacter) return;
-
-        // Usuwamy WYŁĄCZNIE poprzednią grupę klocków skina, zostawiając model dolny (character_legs_root) na miejscu!
         const oldSkinGroup = this.previewCharacter.getObjectByName('intro_skin_group');
         if (oldSkinGroup) {
             while (oldSkinGroup.children.length > 0) {
@@ -633,17 +813,59 @@ export class IntroManager {
             }
             this.previewCharacter.remove(oldSkinGroup);
         }
+    }
 
+    getCurrentSkinData() {
         const skinsList = this.serverStarterSkins || STARTER_SKINS;
-        const skinData = skinsList[this.currentSkinIndex];
+        return skinsList[this.currentSkinIndex];
+    }
+
+    async updateSkinPreviewAsync() {
+        if (!this.previewCharacter) return;
+        this.clearCurrentSkinGroup();
+
+        const skinData = this.getCurrentSkinData();
+        if (!skinData || !Array.isArray(skinData.blocks)) return;
+
+        const uniqueTexPaths = new Set();
+        skinData.blocks.forEach((b) => {
+            const texPath = b.texturePath || (b.id !== undefined ? this.blockHelper.getTextureById(b.id) : null);
+            if (texPath) uniqueTexPaths.add(texPath);
+        });
+
+        await Promise.all([...uniqueTexPaths].map((texPath) => this.getMaterialAsync(texPath)));
+
+        const skinGroup = new THREE.Group();
+        skinGroup.name = 'intro_skin_group';
+        skinGroup.scale.setScalar(0.125);
+        skinGroup.position.y = 0.225;
+
+        skinData.blocks.forEach((b) => {
+            const texPath = b.texturePath || (b.id !== undefined ? this.blockHelper.getTextureById(b.id) : null);
+            if (!texPath) return;
+
+            const mat = this.getMaterial(texPath);
+            const mesh = new THREE.Mesh(this.sharedGeometry, mat);
+            mesh.position.set(b.x, b.y, b.z);
+            skinGroup.add(mesh);
+        });
+
+        this.previewCharacter.add(skinGroup);
+    }
+
+    updateSkinPreview() {
+        if (!this.previewCharacter) return;
+        this.clearCurrentSkinGroup();
+
+        const skinData = this.getCurrentSkinData();
         if (!skinData || !Array.isArray(skinData.blocks)) return;
 
         const skinGroup = new THREE.Group();
         skinGroup.name = 'intro_skin_group';
-        skinGroup.scale.setScalar(0.125); 
+        skinGroup.scale.setScalar(0.125);
         skinGroup.position.y = 0.225;
 
-        skinData.blocks.forEach(b => {
+        skinData.blocks.forEach((b) => {
             const texPath = b.texturePath || (b.id !== undefined ? this.blockHelper.getTextureById(b.id) : null);
             if (!texPath) return;
 
@@ -695,10 +917,10 @@ export class IntroManager {
                 this.dispose();
                 this.onLoginSuccess(data.user, data.token, data.thumbnail);
             } else {
-                if (msg) msg.textContent = data.message || "Błąd logowania";
+                if (msg) msg.textContent = data.message || 'Błąd logowania';
             }
         } catch (e) {
-            if (msg) msg.textContent = "Błąd połączenia";
+            if (msg) msg.textContent = 'Błąd połączenia';
         }
     }
 
@@ -708,7 +930,7 @@ export class IntroManager {
         const pcInput = document.getElementById('register-password-confirm');
 
         if (pInput.value !== pcInput.value) {
-            alert("Hasła nie są takie same!");
+            alert('Hasła nie są takie same!');
             return;
         }
 
@@ -728,32 +950,36 @@ export class IntroManager {
 
             const data = await res.json();
             if (res.ok) {
-                alert("Konto utworzone! Możesz się zalogować.");
+                alert('Konto utworzone! Możesz się zalogować.');
                 this.showScreen('login');
                 this.zoomOut();
             } else {
-                alert("Błąd: " + data.message);
+                alert('Błąd: ' + data.message);
             }
         } catch (e) {
-            alert("Błąd sieci: " + e.message);
+            alert('Błąd sieci: ' + e.message);
         }
     }
 
     dispose() {
         this.isIntroActive = false;
-        if (this.introAnimId) cancelAnimationFrame(this.introAnimId);
-        
+        this.isPrepared = false;
+        if (this.introAnimId) {
+            cancelAnimationFrame(this.introAnimId);
+            this.introAnimId = null;
+        }
+
         const authScreen = document.getElementById('auth-screen');
         if (authScreen) {
             authScreen.style.display = 'none';
         }
 
         if (this.previewCharacter) {
-            this.previewCharacter.traverse(c => {
+            this.previewCharacter.traverse((c) => {
                 if (c.isMesh) {
                     if (c.geometry && c.geometry !== this.sharedGeometry) c.geometry.dispose();
                     if (c.material && !Object.values(this.materials).includes(c.material)) {
-                        if (Array.isArray(c.material)) c.material.forEach(m => m.dispose());
+                        if (Array.isArray(c.material)) c.material.forEach((m) => m.dispose());
                         else c.material.dispose();
                     }
                 }
@@ -767,7 +993,7 @@ export class IntroManager {
             if (this.skyMesh.geometry) this.skyMesh.geometry.dispose();
             if (this.skyMesh.material) {
                 if (Array.isArray(this.skyMesh.material)) {
-                    this.skyMesh.material.forEach(m => {
+                    this.skyMesh.material.forEach((m) => {
                         if (m.map) m.map.dispose();
                         m.dispose();
                     });
@@ -781,21 +1007,18 @@ export class IntroManager {
 
         if (this.mapGroup) {
             this.scene.remove(this.mapGroup);
-            while (this.mapGroup.children.length > 0) {
-                const child = this.mapGroup.children[0];
-                if (child.geometry && child.geometry !== this.sharedGeometry) child.geometry.dispose();
-                this.mapGroup.remove(child);
-            }
+            this.clearMapGroup();
         }
 
-        Object.values(this.materials).forEach(m => {
+        Object.values(this.materials).forEach((m) => {
             if (m.map) m.map.dispose();
             m.dispose();
         });
         this.materials = {};
-        
+        this.materialPromises = {};
+
         const ids = ['btn-show-login', 'btn-show-register', 'btn-login-cancel', 'btn-register-cancel', 'skin-prev', 'skin-next'];
-        ids.forEach(id => {
+        ids.forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.onclick = null;
         });
