@@ -7,12 +7,12 @@
   <meta http-equiv="Expires" content="0" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#2c3e50" />
-  <meta name="background-color" content="#87CEEB" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="background-color" content="#000000" />
 
   <title>HyperCubesPlanet</title>
 
-  <!-- Ikona -->
+  <!-- Ikony -->
   <link rel="icon" type="image/png" href="icons/favicon.png" />
   <link rel="apple-touch-icon" href="icons/favicon.png" />
 
@@ -40,13 +40,21 @@
   </script>
 </head>
 <body>
-  <!-- STUDIO SCREEN -->
-  <div id="studio-screen">
-    <div id="game-version" class="version-black">1.3.0-hcp<3 </div>
+  <!-- FAZA 0: KOMUNIKAT BŁĘDU KRYTYCZNEGO -->
+  <div id="pregame-error" style="display: none;">Error while loading the game. Please refresh the page or try again later</div>
+
+  <!-- FAZA 1: PRELOADER (TŁO PREGAME + DOLNY BIAŁY PASEK) -->
+  <div id="pregame-screen" style="display: none;">
+    <div id="preloader-progress-bar"></div>
   </div>
 
+  <!-- FAZA 2: LOADER (DAWNY STUDIO SCREEN Z TŁEM GAME-BACKGROUND) -->
+  <div id="studio-screen" style="display: none;">
+    <div id="game-version" class="version-black">0.8.1 beta</div>
+  </div>
+
+  <!-- FAZA 3: GŁÓWNY LOADING SCREEN BSP (CHMURKI + PASEK W RAMCE) -->
   <div id="loading-screen" style="display: none;">
-    <!-- Tło gradientowe -->
     <div class="loading-bg"></div>
     
     <div class="clouds-bsp-container">
@@ -78,6 +86,7 @@
     </div>
   </div>
 
+  <!-- KONTENERY GRY I INTERFEJSU -->
   <div id="auth-layer" style="display:block; position:relative; z-index:99998;"></div>
   <div id="gameContainer"></div>
   <div id="ui-layer"></div>
