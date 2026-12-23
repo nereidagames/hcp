@@ -116,8 +116,9 @@ class OptimizedGameCore {
 
 class BlockStarPlanetGame {
   constructor() {
-    this.isGameRunning = false; 
-    this.emergencyTimeout = null;
+    this.isIntroPrepared = false;
+    this.isBootingIntro = false;
+    this.isGameRunning = false;
     this.levelXpRequirements = [
       0, 50, 125, 250, 400, 750, 1500, 3000, 5000, 8000, 12000, 17000, 22500, 29000, 37500, 47000, 58500, 71500, 87000, 104500, 124000, 140000, 170000, 190000, 230000, 260000, 300000, 340000, 390000, 440000, 490000, 550000, 620000, 690000, 760000, 840000, 930000, 1020000, 1120000, 1230000, 1340000, 1460000, 1590000, 1730000, 1880000, 2030000, 2190000, 2360000, 2540000, 2730000, 2930000, 3150000, 3370000, 3600000, 3850000, 4100000, 4370000, 4650000, 4940000, 5250000, 5570000, 5900000, 6250000, 6610000, 6990000, 7380000, 7790000, 8220000, 8660000, 9120000, 9590000, 10000000, 10500000, 11100000, 11600000, 12200000, 12800000, 13400000, 14000000, 14700000, 15300000, 16000000, 16700000, 17500000, 18200000, 19000000, 19800000, 20600000, 21500000, 25000000, 30000000, 40000000, 50000000, 60000000, 70000000, 80000000, 90000000, 100000000, 125000000, 150000000, 200000000, 250000000, 300000000, 350000000, 400000000, 450000000, 500000000, 550000000, 600000000, 1000000000, 1500000000, 2000000000, 2500000000, 3000000000, 5000000000, 7000000000, 10000000000, 15000000000, 20000000000, 30000000000
     ];
@@ -141,7 +142,7 @@ class BlockStarPlanetGame {
     this.stateManager = new GameStateManager(this.core, this.ui, this.audioManager);
     this.auth = new AuthManager(this.startGame.bind(this));
     this.intro = new IntroManager(this.core, this.ui, this.startGame.bind(this), this.audioManager);
-    this.loader = new AssetLoader(this.blockManager, this.onAssetsLoaded.bind(this));
+    this.loader = new AssetLoader(this.blockManager);
 
     this.stats = new Stats();
     this.stats.dom.style.display = 'none'; 
@@ -162,56 +163,63 @@ class BlockStarPlanetGame {
     this.handleInitialLoadingSequence();
   }
 
-  handleInitialLoadingSequence() {
-      setTimeout(() => {
-          const studioScreen = document.getElementById('studio-screen');
-          const loadingScreen = document.getElementById('loading-screen');
+  /**
+   * Pełna orkiestracja startu gry:
+   * Faza 0 (Blank Screen + sprawdzenie pregame-background.png)
+   * -> Faza 1 (Preloader: skrypty + ikony)
+   * -> Faza 2 (Studio Screen: dźwięki + tekstury + panoramy + modele)
+   * -> Faza 3 (Loading Screen BSP: przygotowanie sceny 3D / sesji)
+   */
+  async handleInitialLoadingSequence() {
+      // FAZA 0: Weryfikacja startowa
+      const bootstrapOk = await this.loader.verifyBootstrap();
+      if (!bootstrapOk) {
+          return; // Błąd wyświetlony w #pregame-error
+      }
 
-          if (studioScreen) {
-              studioScreen.style.opacity = '0';
-              setTimeout(() => {
-                  studioScreen.style.display = 'none';
-                  if (loadingScreen) loadingScreen.style.display = 'flex';
+      // FAZA 1: Preloader (skrypty + ikony)
+      // Zmień na true, gdy wszystkie ikony z `optionalIcons` będą już na serwerze
+      await this.loader.runPhase1(false);
 
-                  this.emergencyTimeout = setTimeout(() => {
-                      if (!this.isGameRunning) {
-                          this.onAssetsLoaded();
-                      }
-                  }, 7000);
+      // FAZA 2: Loader / Studio Screen (dźwięki, tekstury bloków, panoramy, modele 3D)
+      await this.loader.runPhase2();
 
-                  this.loader.preload();
-              }, 500);
+      // FAZA 3: Główny Loading Screen BSP (przygotowanie sceny 3D)
+      this.loader.startPhase3();
+      this.ui.initialize(this.isMobile);
+
+      try {
+          const token = localStorage.getItem(STORAGE_KEYS.JWT_TOKEN);
+          if (token) {
+              this.loader.setPhase3Progress(15);
+              this.auth.showAuthScreen = async () => {
+                  await this.prepareAndRevealIntro();
+              };
+              await this.auth.checkSession(this.ui);
           } else {
-              this.emergencyTimeout = setTimeout(() => {
-                  if (!this.isGameRunning) {
-                      this.onAssetsLoaded();
-                  }
-              }, 7000);
-              this.loader.preload();
+              await this.prepareAndRevealIntro();
           }
-      }, 10000);
+      } catch (e) {
+          console.warn('[main] Błąd w Fazie 3, przejście do IntroManager:', e);
+          await this.prepareAndRevealIntro();
+      }
   }
 
-  onAssetsLoaded() {
-      if (this.isGameRunning) return;
-      this.isGameRunning = true;
-      if (this.emergencyTimeout) clearTimeout(this.emergencyTimeout);
-      
-      try {
-        this.ui.initialize(this.isMobile);
-        this.audioManager.playLoginMusic();
+  async prepareAndRevealIntro() {
+      if (this.isBootingIntro || this.isGameRunning) return;
+      this.isBootingIntro = true;
 
-        const token = localStorage.getItem(STORAGE_KEYS.JWT_TOKEN);
-        if (token) {
-            this.auth.showAuthScreen = () => {
-                this.intro.start();
-            };
-            this.auth.checkSession(this.ui);
-        } else {
-            this.intro.start();
-        }
-      } catch (e) {
-          this.intro.start();
+      try {
+          await this.intro.prepare({
+              onProgress: (percent) => this.loader.setPhase3Progress(percent)
+          });
+          this.isIntroPrepared = true;
+
+          // Odsłaniamy ekran logowania pod #loading-screen, zanim ten zgaśnie
+          this.intro.reveal();
+          await this.loader.finishPhase3(250);
+      } finally {
+          this.isBootingIntro = false;
       }
   }
 
@@ -231,6 +239,13 @@ class BlockStarPlanetGame {
   }
 
   async startGame(user, token, thumbnail) {
+      this.isGameRunning = true;
+      const isInitialPhase3Active = this.loader && !this.loader.isPhase3Complete;
+
+      if (isInitialPhase3Active) {
+          this.loader.setPhase3Progress(30);
+      }
+
       this.audioManager.stopLoginMusic();
       this.audioManager.playNexusMusic();
 
@@ -274,8 +289,16 @@ class BlockStarPlanetGame {
 
       document.querySelector('.ui-overlay').style.display = 'block';
 
+      if (isInitialPhase3Active) {
+          this.loader.setPhase3Progress(50);
+      }
+
       this.sceneManager = new SceneManager(this.scene, this.loader.getLoadingManager(), this.blockManager);
       try { await this.sceneManager.initialize(); } catch(e) {}
+
+      if (isInitialPhase3Active) {
+          this.loader.setPhase3Progress(75);
+      }
 
       const legsId = user.currentLegsId || 'legs_bee_wings';
       const legsColor = user.currentLegsColor || '#2c3e50';
@@ -350,6 +373,16 @@ class BlockStarPlanetGame {
       this.stateManager.switchToMainMenu();
       this.animate();
       this.setupPositionUpdateLoop();
+
+      // Jeśli gracz wszedł prosto z zapisanej sesji JWT, płynnie kończymy Fazę 3 po wyrenderowaniu Nexusa
+      if (isInitialPhase3Active) {
+          this.loader.setPhase3Progress(95);
+          if (typeof this.core.renderer.compile === 'function') {
+              this.core.renderer.compile(this.scene, this.camera);
+          }
+          this.core.render(this.scene);
+          await this.loader.finishPhase3(200);
+      }
   }
 
   setupCharacterPreview() { 
