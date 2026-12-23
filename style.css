@@ -25,7 +25,60 @@ body {
 
 .text-outline { text-shadow: var(--text-shadow); }
 
-/* --- EKRAN STUDIA (SPLASH) --- */
+/* ==========================================================================
+   FAZA 0: BŁĄD KRYTYCZNY (BLANK SCREEN)
+   ========================================================================== */
+#pregame-error {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffffff;
+    z-index: 100002;
+    letter-spacing: 0.4px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ==========================================================================
+   FAZA 1: PRELOADER (TŁO PREGAME + PŁASKI BIAŁY PASEK NA DOLE)
+   ========================================================================== */
+#pregame-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000000;
+    background-image: url('icons/pregame-background.png'), url('pregame-background.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    z-index: 100001;
+    overflow: hidden;
+    transition: opacity 0.4s ease-out;
+}
+
+#preloader-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    height: 4px;
+    background-color: #ffffff;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    transition: width 0.1s ease-out;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   FAZA 2: LOADER (DAWNY STUDIO SCREEN Z TŁEM GAME-BACKGROUND)
+   ========================================================================== */
 #studio-screen {
     position: fixed;
     top: 0;
@@ -59,7 +112,9 @@ body {
     pointer-events: none;
 }
 
-/* --- EKRAN ŁADOWANIA W STYLU BSP --- */
+/* ==========================================================================
+   FAZA 3: GŁÓWNY LOADING SCREEN W STYLU BSP (CHMURKI + PASEK W RAMCE)
+   ========================================================================== */
 #loading-screen {
     position: fixed;
     top: 0;
@@ -127,9 +182,6 @@ body {
     }
 }
 
-/* ==========================================================================
-   UKŁAD EKRANU ŁADOWANIA
-   ========================================================================== */
 .loading-content-bsp {
     position: relative;
     z-index: 10;
