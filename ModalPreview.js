@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { createBaseCharacter } from './character.js';
+import { getAssetUrl } from './Config.js';
 
 class ModalPreviewRenderer {
     constructor() {
@@ -11,6 +12,7 @@ class ModalPreviewRenderer {
         this.character = null;
         this.skinGroup = null;
         this.textureLoader = new THREE.TextureLoader();
+        this.textureLoader.setCrossOrigin('anonymous');
         
         this.animId = null;
         this.isAnimating = false;
@@ -117,7 +119,7 @@ class ModalPreviewRenderer {
 
         blocksData.forEach(b => {
             if (!b.texturePath) return;
-            const tex = this.textureLoader.load(b.texturePath);
+            const tex = this.textureLoader.load(getAssetUrl(b.texturePath));
             tex.magFilter = THREE.NearestFilter;
             tex.minFilter = THREE.NearestFilter;
             const mat = new THREE.MeshBasicMaterial({ map: tex });
