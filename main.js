@@ -5,7 +5,7 @@ import Stats from 'three/addons/libs/stats.module.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'; 
 import { createBaseCharacter } from './character.js';
 
-import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
+import { API_BASE_URL, STORAGE_KEYS, getAssetUrl } from './Config.js';
 import { AuthManager } from './AuthManager.js';
 import { AssetLoader } from './AssetLoader.js';
 import { GameStateManager } from './GameStateManager.js';
@@ -165,9 +165,9 @@ class BlockStarPlanetGame {
 
   /**
    * Pełna orkiestracja startu gry:
-   * Faza 0 (Blank Screen + sprawdzenie pregame-background.png)
-   * -> Faza 1 (Preloader: skrypty + ikony)
-   * -> Faza 2 (Studio Screen: dźwięki + tekstury + panoramy + modele)
+   * Faza 0 (Blank Screen + sprawdzenie pregame-background.png z CDN)
+   * -> Faza 1 (Preloader: skrypty lokalne + ikony z CDN)
+   * -> Faza 2 (Studio Screen: dźwięki + tekstury + panoramy + modele z CDN)
    * -> Faza 3 (Loading Screen BSP: przygotowanie sceny 3D / sesji)
    */
   async handleInitialLoadingSequence() {
@@ -177,11 +177,11 @@ class BlockStarPlanetGame {
           return; // Błąd wyświetlony w #pregame-error
       }
 
-      // FAZA 1: Preloader (skrypty + ikony)
-      // Zmień na true, gdy wszystkie ikony z `optionalIcons` będą już na serwerze
+      // FAZA 1: Preloader (skrypty lokalne + ikony z CDN)
+      // Zmień na true, gdy wszystkie ikony z `optionalIcons` będą już na serwerze assetów
       await this.loader.runPhase1(false);
 
-      // FAZA 2: Loader / Studio Screen (dźwięki, tekstury bloków, panoramy, modele 3D)
+      // FAZA 2: Loader / Studio Screen (dźwięki, tekstury bloków, panoramy, modele 3D z CDN)
       await this.loader.runPhase2();
 
       // FAZA 3: Główny Loading Screen BSP (przygotowanie sceny 3D)
@@ -725,11 +725,13 @@ class BlockStarPlanetGame {
       
       const exploreScene = new THREE.Scene();
       exploreScene.background = new THREE.Color(0x87CEEB);
+
+      const loader = this.loader.getTextureLoader();
       
       const skyMesh = new THREE.Mesh(
           new THREE.SphereGeometry(500, 60, 40),
           new THREE.MeshBasicMaterial({
-              map: new THREE.TextureLoader().load('textures/sky/clouds.png'),
+              map: loader.load(getAssetUrl('textures/sky/clouds.png')),
               side: THREE.BackSide
           })
       );
@@ -742,7 +744,6 @@ class BlockStarPlanetGame {
       exploreScene.add(dirLight);
 
       const globalCollidables = [];
-      const loader = this.loader.getTextureLoader();
       const materials = {};
 
       const floorGeo = new THREE.BoxGeometry(worldSize, 1, worldSize);
@@ -772,23 +773,24 @@ class BlockStarPlanetGame {
           }
 
           if(data.texturePath) {
-              if (!blocksByTexture[data.texturePath]) {
-                  blocksByTexture[data.texturePath] = [];
+              const texUrl = getAssetUrl(data.texturePath);
+              if (!blocksByTexture[texUrl]) {
+                  blocksByTexture[texUrl] = [];
               }
-              blocksByTexture[data.texturePath].push(data);
+              blocksByTexture[texUrl].push(data);
           }
       });
       
       const dummy = new THREE.Object3D();
       
-      for (const [texturePath, blocks] of Object.entries(blocksByTexture)) {
-          let mat = materials[texturePath];
+      for (const [textureUrl, blocks] of Object.entries(blocksByTexture)) {
+          let mat = materials[textureUrl];
           if(!mat) {
-              const tex = loader.load(texturePath);
+              const tex = loader.load(textureUrl);
               tex.magFilter = THREE.NearestFilter;
               tex.minFilter = THREE.NearestFilter;
               mat = new THREE.MeshBasicMaterial({ map: tex });
-              materials[texturePath] = mat;
+              materials[textureUrl] = mat;
           }
           
           const geometry = new THREE.BoxGeometry(1, 1, 1);
