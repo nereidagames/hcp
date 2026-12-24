@@ -1,10 +1,12 @@
 /* PLIK: AssetManifest.js */
 
-export const BOOTSTRAP_ASSET = 'icons/pregame-background.png';
+import { getAssetUrl } from './Config.js';
+
+export const BOOTSTRAP_ASSET = getAssetUrl('icons/pregame-background.png');
 
 export const ASSET_MANIFEST = {
     // =========================================================================
-    // FAZA 1: PRELOADER (Skrypty + Ikony)
+    // FAZA 1: PRELOADER (Skrypty LOKALNE + Ikony z CDN)
     // =========================================================================
     scripts: [
         'AssetLoader.js',
@@ -129,10 +131,8 @@ export const ASSET_MANIFEST = {
         'icons/grazinnymi.png'
     ],
 
-    // Ikony, które w kodzie mają fallback `onerror` lub mogą być opcjonalne/w trakcie dodawania.
-    // Usuń stąd te, których nie ma w folderze /icons, albo przenieś do tablicy `icons` powyżej.
+    // Ikony, które w kodzie mają fallback `onerror` lub mogą być opcjonalne
     optionalIcons: [
-        // Fallbacki / profil / parkour / szczegóły skina
         'icons/avatar_placeholder.png',
         'icons/vip_badge.png',
         'icons/icon-add-friend.png',
@@ -140,7 +140,6 @@ export const ASSET_MANIFEST = {
         'icons/icon-next.png',
         'icons/icon-share.png',
 
-        // Nawigacja "Więcej" (NavigationManager.js)
         'icons/misje.png',
         'icons/nagrody.png',
         'icons/highscores.png',
@@ -149,7 +148,6 @@ export const ASSET_MANIFEST = {
         'icons/opcje.png',
         'icons/wyloguj.png',
 
-        // Sklep (ShopManager.js)
         'icons/Blocks.png',
         'icons/Weapons.png',
         'icons/Legs.png',
@@ -160,12 +158,10 @@ export const ASSET_MANIFEST = {
         'icons/Backgrounds.png',
         'icons/Music.png',
 
-        // Kopanie (DiggingManager.js)
         'icons/health.png',
         'icons/crystal.png',
         'icons/dynamite.png',
 
-        // Narzędzia kreatora (BuildManager.js)
         'icons/tool-hand.png',
         'icons/tool-eraser.png',
         'icons/tool-bucket.png',
@@ -184,7 +180,7 @@ export const ASSET_MANIFEST = {
     ],
 
     // =========================================================================
-    // FAZA 2: LOADER / STUDIO SCREEN (Dźwięki, Tekstury bloków, Panoramy, Modele 3D)
+    // FAZA 2: LOADER / STUDIO SCREEN (z CDN)
     // =========================================================================
     sounds: [
         'sounds/loginscreen.mp3',
@@ -222,19 +218,18 @@ export const ASSET_MANIFEST = {
 };
 
 /**
- * Zwraca listę plików do pobrania w Fazie 1 (Preloader).
- * @param {boolean} includeOptional - czy dołączyć ikony opcjonalne (z fallbackami onerror)
+ * Zwraca listę plików do pobrania w Fazie 1 (skrypty lokalne + ikony z CDN).
  */
 export function getPhase1Assets(includeOptional = false) {
     return [
         ...ASSET_MANIFEST.scripts,
-        ...ASSET_MANIFEST.icons,
-        ...(includeOptional ? ASSET_MANIFEST.optionalIcons : [])
+        ...ASSET_MANIFEST.icons.map(getAssetUrl),
+        ...(includeOptional ? ASSET_MANIFEST.optionalIcons.map(getAssetUrl) : [])
     ];
 }
 
 /**
- * Zwraca listę plików do pobrania w Fazie 2 (Studio Screen / Loader).
+ * Zwraca listę plików do pobrania w Fazie 2 (dźwięki, tekstury, panoramy, modele z CDN).
  */
 export function getPhase2Assets() {
     return [
@@ -242,5 +237,5 @@ export function getPhase2Assets() {
         ...ASSET_MANIFEST.textures,
         ...ASSET_MANIFEST.skies,
         ...ASSET_MANIFEST.models
-    ];
+    ].map(getAssetUrl);
 }
