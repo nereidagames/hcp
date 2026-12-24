@@ -32,7 +32,7 @@ const TEMPLATE = `
         .wall-back-btn {
             width: 46px;
             height: 46px;
-            background: transparent url('icons/icon-back.png') center/contain no-repeat;
+            background: transparent url('https://assets-hcp.netlify.app/icons/icon-back.png') center/contain no-repeat;
             border: none !important;
             border-radius: 0 !important;
             box-shadow: none !important;
@@ -179,7 +179,7 @@ const TEMPLATE = `
         .wall-card-thumb {
             flex: 1;
             background-color: #63addb;
-            background-image: url('icons/avatar_placeholder.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/avatar_placeholder.png');
             background-size: contain;
             background-position: center bottom;
             background-repeat: no-repeat;
@@ -220,19 +220,19 @@ const TEMPLATE = `
                     
                     <div class="wall-tabs">
                         <div class="wall-tab active" data-tab="wall-creations">
-                            <div class="wall-tab-icon" style="background-image: url('icons/icon-like.png');"></div>
+                            <div class="wall-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-like.png');"></div>
                             <span class="wall-tab-label">Dzieła</span>
                         </div>
                         <div class="wall-tab" data-tab="wall-crystals">
-                            <div class="wall-tab-icon" style="background-image: url('icons/icon-shop.png');"></div>
+                            <div class="wall-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-shop.png');"></div>
                             <span class="wall-tab-label">Kryształy</span>
                         </div>
                         <div class="wall-tab" data-tab="wall-pets">
-                            <div class="wall-tab-icon" style="background-image: url('icons/icon-friends.png');"></div>
+                            <div class="wall-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-friends.png');"></div>
                             <span class="wall-tab-label">Zwierzaki</span>
                         </div>
                         <div class="wall-tab" data-tab="wall-photos">
-                            <div class="wall-tab-icon" style="background-image: url('icons/icon-build.png');"></div>
+                            <div class="wall-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-build.png');"></div>
                             <span class="wall-tab-label">Fotki</span>
                         </div>
                     </div>
@@ -386,7 +386,7 @@ export class WallManager {
         const div = document.createElement('div');
         div.className = 'wall-card';
 
-        let thumbUrl = item.thumbnail || 'icons/avatar_placeholder.png';
+        let thumbUrl = item.thumbnail || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
         const likes = item.likes || 0;
         const comments = item.comments || 0;
 
