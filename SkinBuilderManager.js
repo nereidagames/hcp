@@ -3,7 +3,7 @@ import { BuildCameraController } from './BuildCameraController.js';
 import { SkinStorage } from './SkinStorage.js';
 import { HyperCubePartStorage } from './HyperCubePartStorage.js';
 import { createBaseCharacter } from './character.js';
-import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
+import { API_BASE_URL, STORAGE_KEYS, getAssetUrl } from './Config.js';
 
 export class SkinBuilderManager {
   constructor(game, loadingManager, blockManager) {
@@ -35,6 +35,7 @@ export class SkinBuilderManager {
     this.isStarterMode = false;
 
     this.textureLoader = new THREE.TextureLoader(loadingManager);
+    this.textureLoader.setCrossOrigin('anonymous');
     this.materials = {};
     this.sharedBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
     
@@ -58,11 +59,13 @@ export class SkinBuilderManager {
   preloadTextures() {
     const allBlocks = this.blockManager.getAllBlockDefinitions();
     allBlocks.forEach(blockType => {
-      if (!this.materials[blockType.texturePath]) {
-        const texture = this.textureLoader.load(blockType.texturePath);
+      if (!blockType.texturePath) return;
+      const texUrl = getAssetUrl(blockType.texturePath);
+      if (!this.materials[texUrl]) {
+        const texture = this.textureLoader.load(texUrl);
         texture.magFilter = THREE.NearestFilter;
         texture.minFilter = THREE.NearestMipmapNearestFilter;
-        this.materials[blockType.texturePath] = new THREE.MeshBasicMaterial({ map: texture });
+        this.materials[texUrl] = new THREE.MeshBasicMaterial({ map: texture });
       }
     });
   }
@@ -166,7 +169,7 @@ export class SkinBuilderManager {
       this.recentBlocks.forEach(blockType => {
           const slot = document.createElement('div');
           slot.className = 'hotbar-slot';
-          slot.style.backgroundImage = `url(${blockType.texturePath})`;
+          slot.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           if (this.selectedBlockType && this.selectedBlockType.name === blockType.name && this.currentBuildMode === 'block') {
               slot.classList.add('active');
           }
@@ -182,7 +185,7 @@ export class SkinBuilderManager {
       this.blockTypes.forEach(blockType => {
           const blockItem = document.createElement('div');
           blockItem.className = 'block-item';
-          blockItem.style.backgroundImage = `url(${blockType.texturePath})`;
+          blockItem.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           blockItem.style.backgroundSize = 'cover';
           blockItem.onclick = () => {
               this.selectBlockType(blockType);
@@ -214,7 +217,7 @@ export class SkinBuilderManager {
   createPreviewBlock() {
     if (!this.selectedBlockType) return;
     const previewGeo = this.sharedBoxGeometry;
-    const previewMat = this.materials[this.selectedBlockType.texturePath].clone();
+    const previewMat = this.materials[getAssetUrl(this.selectedBlockType.texturePath)].clone();
     previewMat.transparent = true;
     previewMat.opacity = 0.6;
     this.previewBlock = new THREE.Mesh(previewGeo, previewMat);
@@ -291,7 +294,7 @@ export class SkinBuilderManager {
       this.selectedBlockType = blockType;
       if (this.previewBlock) {
         if (this.previewBlock.material) this.previewBlock.material.dispose();
-        const nextMat = this.materials[blockType.texturePath].clone();
+        const nextMat = this.materials[getAssetUrl(blockType.texturePath)].clone();
         nextMat.transparent = true;
         nextMat.opacity = 0.6;
         this.previewBlock.material = nextMat;
@@ -312,7 +315,9 @@ export class SkinBuilderManager {
       }
       this.selectedPartData.forEach(blockData => {
           const geo = this.sharedBoxGeometry;
-          const mat = this.materials[blockData.texturePath].clone();
+          const texUrl = getAssetUrl(blockData.texturePath);
+          const baseMat = this.materials[texUrl];
+          const mat = baseMat ? baseMat.clone() : new THREE.MeshBasicMaterial();
           mat.transparent = true;
           mat.opacity = 0.5;
           const block = new THREE.Mesh(geo, mat);
@@ -387,7 +392,7 @@ export class SkinBuilderManager {
   placeBlock() {
     if (!this.selectedBlockType) return;
     const blockGeo = this.sharedBoxGeometry;
-    const blockMat = this.materials[this.selectedBlockType.texturePath];
+    const blockMat = this.materials[getAssetUrl(this.selectedBlockType.texturePath)];
     const newBlock = new THREE.Mesh(blockGeo, blockMat);
     newBlock.userData.texturePath = this.selectedBlockType.texturePath;
     newBlock.position.copy(this.previewBlock.position);
@@ -405,7 +410,7 @@ export class SkinBuilderManager {
         const buildHeightLimit = 20;
         if (Math.abs(finalPosition.x) < buildAreaLimit && Math.abs(finalPosition.z) < buildAreaLimit && finalPosition.y >= 0 && finalPosition.y < buildHeightLimit) {
             const blockGeo = this.sharedBoxGeometry;
-            const blockMat = this.materials[blockData.texturePath];
+            const blockMat = this.materials[getAssetUrl(blockData.texturePath)];
             const newBlock = new THREE.Mesh(blockGeo, blockMat);
             newBlock.userData.texturePath = blockData.texturePath;
             newBlock.position.copy(finalPosition);
