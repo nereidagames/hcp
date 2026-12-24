@@ -126,8 +126,8 @@ body {
     background: transparent;
     border: none;
     padding: 0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    border-radius: 18px;
+    border-radius: 0;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
 
 .studio-progress-bar {
@@ -136,8 +136,7 @@ body {
     height: 34px;
     background: url('icons/loading/bar-empty.png') no-repeat center / 100% 100%;
     container-type: inline-size;
-    overflow: hidden;
-    border-radius: 18px;
+    border-radius: 0;
 }
 
 .studio-progress-fill {
@@ -171,11 +170,6 @@ body {
 
     .studio-progress-bar {
         height: 28px;
-        border-radius: 14px;
-    }
-
-    .studio-progress-border {
-        border-radius: 14px;
     }
 }
 
@@ -187,11 +181,6 @@ body {
 
     .studio-progress-bar {
         height: 24px;
-        border-radius: 12px;
-    }
-
-    .studio-progress-border {
-        border-radius: 12px;
     }
 }
 
@@ -318,8 +307,8 @@ body {
     background: transparent;
     border: none;
     padding: 0;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    border-radius: 14px;
+    border-radius: 0;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
 }
 
 .bsp-progress-bar {
@@ -328,8 +317,7 @@ body {
     height: 26px;
     background: url('icons/loading/bar-empty.png') no-repeat center / 100% 100%;
     container-type: inline-size;
-    overflow: hidden;
-    border-radius: 14px;
+    border-radius: 0;
 }
 
 .bsp-progress-fill {
