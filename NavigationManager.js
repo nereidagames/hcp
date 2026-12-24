@@ -18,7 +18,7 @@ const TEMPLATE = `
             display: flex;
             flex-direction: column;
             align-items: center;
-            cursor: url('icons/cursor.png'), auto;
+            cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
             transition: transform 0.1s;
             position: relative;
         }
@@ -26,7 +26,7 @@ const TEMPLATE = `
         
         .nav-btn-box {
             width: 110px; height: 110px;
-            background-image: url('icons/NavigationButton.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/NavigationButton.png');
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
@@ -41,7 +41,7 @@ const TEMPLATE = `
 
         .nav-btn-box-green {
             width: 110px; height: 110px;
-            background-image: url('icons/NavigationButtonGreen.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/NavigationButtonGreen.png');
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
@@ -127,19 +127,19 @@ const TEMPLATE = `
             <div class="nav-grid-container" style="justify-content: center; display: flex; gap: 30px;">
                 <div class="nav-item" id="btn-play-parkour">
                     <div class="nav-btn-box">
-                        <img src="icons/icon-parkour.png" class="nav-icon" onerror="this.src='icons/icon-jump.png'">
+                        <img src="https://assets-hcp.netlify.app/icons/icon-parkour.png" class="nav-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-jump.png'">
                         <span class="nav-label">Parkour</span>
                     </div>
                 </div>
                 <div class="nav-item" id="btn-play-digging">
                     <div class="nav-btn-box">
-                        <img src="icons/kopanie.png" class="nav-icon">
+                        <img src="https://assets-hcp.netlify.app/icons/kopanie.png" class="nav-icon">
                         <span class="nav-label">Kopanie</span>
                     </div>
                 </div>
                 <div class="nav-item" id="btn-play-chat">
                     <div class="nav-btn-box">
-                        <img src="icons/icon-chat.png" class="nav-icon">
+                        <img src="https://assets-hcp.netlify.app/icons/icon-chat.png" class="nav-icon">
                         <span class="nav-label">Czat</span>
                     </div>
                 </div>
@@ -155,29 +155,29 @@ const TEMPLATE = `
             </h1>
             <div class="nav-grid-container">
                 <div class="nav-item" id="build-choice-new-skin">
-                    <div class="nav-btn-box-green"><img src="icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">Nowa HyperCube</span></div>
+                    <div class="nav-btn-box-green"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">Nowa HyperCube</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-new-part">
-                    <div class="nav-btn-box-green"><img src="icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Nowa Część</span></div>
+                    <div class="nav-btn-box-green"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Nowa Część</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-new-world">
-                    <div class="nav-btn-box-green"><img src="icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Nowy Świat</span></div>
+                    <div class="nav-btn-box-green"><img src="https://assets-hcp.netlify.app/icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Nowy Świat</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-new-prefab">
-                    <div class="nav-btn-box-green"><img src="icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Nowy Prefab</span></div>
+                    <div class="nav-btn-box-green"><img src="https://assets-hcp.netlify.app/icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Nowy Prefab</span></div>
                 </div>
 
                 <div class="nav-item" id="build-choice-edit-skin">
-                    <div class="nav-btn-box"><img src="icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">Edytuj HyperCube</span></div>
+                    <div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">Edytuj HyperCube</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-edit-part">
-                    <div class="nav-btn-box"><img src="icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Edytuj Część</span></div>
+                    <div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Edytuj Część</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-edit-world">
-                    <div class="nav-btn-box"><img src="icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Edytuj Świat</span></div>
+                    <div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Edytuj Świat</span></div>
                 </div>
                 <div class="nav-item" id="build-choice-edit-prefab">
-                    <div class="nav-btn-box"><img src="icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Edytuj Prefab</span></div>
+                    <div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Edytuj Prefab</span></div>
                 </div>
             </div>
         </div>
@@ -186,15 +186,15 @@ const TEMPLATE = `
     <!-- PANEL "WIĘCEJ" -->
     <div id="more-options-panel" class="panel-modal" style="display:none;">
         <div class="nav-grid-container">
-            <div class="nav-item"><div class="nav-btn-box"><img src="icons/misje.png" onerror="this.src='icons/icon-friends.png'" class="nav-icon"><span class="nav-label">Misje</span></div></div>
-            <div class="nav-item" id="btn-open-news"><div class="nav-btn-box"><img src="icons/nagrody.png" onerror="this.src='icons/icon-shop.png'" class="nav-icon"><span class="nav-label">Nagrody</span><div id="rewards-badge" class="nav-badge" style="display:none;">0</div></div></div>
-            <div class="nav-item" id="btn-open-highscores"><div class="nav-btn-box"><img src="icons/highscores.png" onerror="this.src='icons/icon-level.png'" class="nav-icon"><span class="nav-label">HighScores</span></div></div>
-            <div class="nav-item"><div class="nav-btn-box"><img src="icons/tworzenie.png" onerror="this.src='icons/icon-build.png'" class="nav-icon"><span class="nav-label">Tworzenie</span></div></div>
-            <div class="nav-item"><div class="nav-btn-box"><img src="icons/bezpieczenstwo.png" onerror="this.src='icons/icon-more.png'" class="nav-icon"><span class="nav-label">Bezpiecz.</span></div></div>
+            <div class="nav-item"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/misje.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-friends.png'" class="nav-icon"><span class="nav-label">Misje</span></div></div>
+            <div class="nav-item" id="btn-open-news"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/nagrody.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-shop.png'" class="nav-icon"><span class="nav-label">Nagrody</span><div id="rewards-badge" class="nav-badge" style="display:none;">0</div></div></div>
+            <div class="nav-item" id="btn-open-highscores"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/highscores.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-level.png'" class="nav-icon"><span class="nav-label">HighScores</span></div></div>
+            <div class="nav-item"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/tworzenie.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'" class="nav-icon"><span class="nav-label">Tworzenie</span></div></div>
+            <div class="nav-item"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/bezpieczenstwo.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-more.png'" class="nav-icon"><span class="nav-label">Bezpiecz.</span></div></div>
             
             <!-- PRZYCISK OPCJI: Otwiera okno Opcji -->
-            <div class="nav-item" id="btn-nav-options"><div class="nav-btn-box"><img src="icons/opcje.png" onerror="this.src='icons/icon-more.png'" class="nav-icon"><span class="nav-label">Opcje</span></div></div>
-            <div class="nav-item" id="logout-btn"><div class="nav-btn-box"><img src="icons/wyloguj.png" onerror="this.src='icons/icon-back.png'" class="nav-icon"><span class="nav-label">Wyloguj</span></div></div>
+            <div class="nav-item" id="btn-nav-options"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/opcje.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-more.png'" class="nav-icon"><span class="nav-label">Opcje</span></div></div>
+            <div class="nav-item" id="logout-btn"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/wyloguj.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-back.png'" class="nav-icon"><span class="nav-label">Wyloguj</span></div></div>
         </div>
     </div>
 `;
@@ -265,7 +265,6 @@ export class NavigationManager {
         this.bindClick('btn-open-news', () => this.ui.newsManager.open());
         this.bindClick('btn-open-highscores', () => this.ui.highScoresManager.open());
         
-        // ZMIANA: Otwiera okno Opcji
         this.bindClick('btn-nav-options', () => {
             this.closePanel('more-options-panel');
             this.ui.openOptionsPanel();
