@@ -5,7 +5,7 @@ import { STARTER_SKINS } from './StarterSkins.js';
 import { createBaseCharacter } from './character.js';
 import { LegsManager } from './LegsManager.js';
 import { BlockManager } from './BlockManager.js';
-import { API_BASE_URL } from './Config.js';
+import { API_BASE_URL, getAssetUrl } from './Config.js';
 
 const AUTH_HTML = `
 <style>
@@ -144,7 +144,7 @@ const AUTH_HTML = `
     .server-pl-icon {
         width: 35px;
         height: 22px;
-        background-image: url('icons/ServerPL.png');
+        background-image: url('https://assets-hcp.netlify.app/icons/ServerPL.png');
         background-size: cover;
         background-position: center;
         border-radius: 3px;
@@ -214,7 +214,7 @@ const AUTH_HTML = `
         </div>
         <div class="bsp-bottom-bar">
             <div class="bsp-left-icon">
-                <img src="icons/DexMcFly.png" alt="DexMcFly" onerror="this.style.display='none'">
+                <img src="https://assets-hcp.netlify.app/icons/DexMcFly.png" alt="DexMcFly" onerror="this.style.display='none'">
             </div>
             <div class="bsp-tip-box text-outline">WSKAZÓWKA: Możesz się zalogować jako użytkownik: BlockStarPlanet, MovieStarPlanet.</div>
             <div class="btn-privacy text-outline">Polityka Prywatności</div>
@@ -245,17 +245,17 @@ const AUTH_HTML = `
         <div class="bsp-skin-selector">
             <div class="selector-row">
                 <div id="skin-prev" class="selector-arrow bsp-interactive">⬅</div>
-                <div class="selector-icon"><img src="icons/icon-newhypercube.png" onerror="this.src='icons/icon-build.png'"></div>
+                <div class="selector-icon"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercube.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'"></div>
                 <div id="skin-next" class="selector-arrow bsp-interactive">➡</div>
             </div>
             <div class="selector-row" style="opacity:0.5; filter:grayscale(1);">
                 <div class="selector-arrow">⬅</div>
-                <div class="selector-icon"><img src="icons/icon-jump.png"></div>
+                <div class="selector-icon"><img src="https://assets-hcp.netlify.app/icons/icon-jump.png"></div>
                 <div class="selector-arrow">➡</div>
             </div>
         </div>
         <div class="bsp-register-panel">
-            <div class="bsp-register-header"><div class="text-outline" style="font-size:22px; color:white;">Nowy</div><img src="icons/favicon.png" style="height:35px; object-fit:contain;"></div>
+            <div class="bsp-register-header"><div class="text-outline" style="font-size:22px; color:white;">Nowy</div><img src="https://assets-hcp.netlify.app/icons/favicon.png" style="height:35px; object-fit:contain;"></div>
             <form id="register-form" style="display:flex; flex-direction:column; gap:8px;">
                 <input id="register-username" class="bsp-input" type="text" placeholder="Wprowadź nick" required minlength="3" maxlength="15">
                 <input id="register-password" class="bsp-input" type="password" placeholder="Wprowadź hasło" required minlength="6">
@@ -297,6 +297,7 @@ export class IntroManager {
         this.mapGroup = new THREE.Group();
 
         this.textureLoader = new THREE.TextureLoader();
+        this.textureLoader.setCrossOrigin('anonymous');
         this.blockHelper = new BlockManager();
         this.materials = {};
         this.materialPromises = {};
@@ -357,7 +358,7 @@ export class IntroManager {
     /**
      * FAZA 3: Pełne asynchroniczne przygotowanie sceny 3D pod ekranem ładowania BSP:
      * 1. Pobiera /api/login-map i /api/starter-skins równolegle.
-     * 2. Ładuje tekstury i buduje InstancedMesh dla podłogi i otoczenia.
+     * 2. Ładuje tekstury z CDN (z cache HTTP) i buduje InstancedMesh dla podłogi i otoczenia.
      * 3. Wczytuje panoramę nieba, model nóg (Legs_bee_wings.glb) oraz klocki startera.
      * 4. Kompiluje shadery i renderuje pierwszą klatkę, aby uniknąć przycięcia.
      */
@@ -439,7 +440,7 @@ export class IntroManager {
     }
 
     /**
-     * Odkrywa UI logowania/rejestracji i uruchamia pętlę animacji obracającej się postaci.
+     * Odsłania UI logowania/rejestracji i uruchamia pętlę animacji obracającej się postaci.
      * Wywoływane tuż przed zgaszeniem ekranu ładowania BSP (brak migania czarnego tła).
      */
     reveal() {
@@ -514,9 +515,10 @@ export class IntroManager {
     }
 
     loadTextureRawAsync(url) {
+        const resolvedUrl = getAssetUrl(url);
         return new Promise((resolve) => {
             this.textureLoader.load(
-                url,
+                resolvedUrl,
                 (texture) => resolve(texture),
                 undefined,
                 () => resolve(null)
@@ -525,45 +527,47 @@ export class IntroManager {
     }
 
     getMaterial(texturePath) {
-        if (!this.materials[texturePath]) {
-            const tex = this.textureLoader.load(texturePath);
+        const texUrl = getAssetUrl(texturePath);
+        if (!this.materials[texUrl]) {
+            const tex = this.textureLoader.load(texUrl);
             tex.magFilter = THREE.NearestFilter;
             tex.minFilter = THREE.NearestFilter;
-            this.materials[texturePath] = new THREE.MeshBasicMaterial({ map: tex });
+            this.materials[texUrl] = new THREE.MeshBasicMaterial({ map: tex });
         }
-        return this.materials[texturePath];
+        return this.materials[texUrl];
     }
 
     getMaterialAsync(texturePath) {
-        if (this.materials[texturePath]) {
-            return Promise.resolve(this.materials[texturePath]);
+        const texUrl = getAssetUrl(texturePath);
+        if (this.materials[texUrl]) {
+            return Promise.resolve(this.materials[texUrl]);
         }
-        if (this.materialPromises[texturePath]) {
-            return this.materialPromises[texturePath];
+        if (this.materialPromises[texUrl]) {
+            return this.materialPromises[texUrl];
         }
 
-        this.materialPromises[texturePath] = new Promise((resolve) => {
+        this.materialPromises[texUrl] = new Promise((resolve) => {
             this.textureLoader.load(
-                texturePath,
+                texUrl,
                 (tex) => {
                     tex.magFilter = THREE.NearestFilter;
                     tex.minFilter = THREE.NearestFilter;
                     const mat = new THREE.MeshBasicMaterial({ map: tex });
-                    this.materials[texturePath] = mat;
-                    delete this.materialPromises[texturePath];
+                    this.materials[texUrl] = mat;
+                    delete this.materialPromises[texUrl];
                     resolve(mat);
                 },
                 undefined,
                 () => {
                     const fallbackMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-                    this.materials[texturePath] = fallbackMat;
-                    delete this.materialPromises[texturePath];
+                    this.materials[texUrl] = fallbackMat;
+                    delete this.materialPromises[texUrl];
                     resolve(fallbackMat);
                 }
             );
         });
 
-        return this.materialPromises[texturePath];
+        return this.materialPromises[texUrl];
     }
 
     async setupSkyAsync() {
@@ -625,10 +629,11 @@ export class IntroManager {
             }
             if (!block.texturePath) return;
 
-            if (!blocksByTexture[block.texturePath]) {
-                blocksByTexture[block.texturePath] = [];
+            const texUrl = getAssetUrl(block.texturePath);
+            if (!blocksByTexture[texUrl]) {
+                blocksByTexture[texUrl] = [];
             }
-            blocksByTexture[block.texturePath].push(block);
+            blocksByTexture[texUrl].push(block);
 
             if (Math.abs(block.x) < 0.6 && Math.abs(block.z) < 0.6) {
                 if (block.y > highestYAtCenter) {
@@ -644,12 +649,12 @@ export class IntroManager {
         }
 
         // Preload wszystkich tekstur mapy równolegle przed budową InstancedMesh
-        await Promise.all(textureEntries.map(([texturePath]) => this.getMaterialAsync(texturePath)));
+        await Promise.all(textureEntries.map(([textureUrl]) => this.getMaterialAsync(textureUrl)));
 
         const dummy = new THREE.Object3D();
 
-        for (const [texturePath, blocks] of textureEntries) {
-            const material = this.getMaterial(texturePath);
+        for (const [textureUrl, blocks] of textureEntries) {
+            const material = this.getMaterial(textureUrl);
             const instancedMesh = new THREE.InstancedMesh(this.sharedGeometry, material, blocks.length);
             instancedMesh.castShadow = false;
             instancedMesh.receiveShadow = false;
@@ -711,7 +716,6 @@ export class IntroManager {
                 isBuilder: false
             });
         } catch (e) {
-            // Fallback do podstawowych nóg, jeśli model nie mógł się wczytać
             createBaseCharacter(this.previewCharacter, '#2c3e50', false, 'legs_bee_wings');
         }
     }
@@ -827,13 +831,13 @@ export class IntroManager {
         const skinData = this.getCurrentSkinData();
         if (!skinData || !Array.isArray(skinData.blocks)) return;
 
-        const uniqueTexPaths = new Set();
+        const uniqueTexUrls = new Set();
         skinData.blocks.forEach((b) => {
             const texPath = b.texturePath || (b.id !== undefined ? this.blockHelper.getTextureById(b.id) : null);
-            if (texPath) uniqueTexPaths.add(texPath);
+            if (texPath) uniqueTexUrls.add(getAssetUrl(texPath));
         });
 
-        await Promise.all([...uniqueTexPaths].map((texPath) => this.getMaterialAsync(texPath)));
+        await Promise.all([...uniqueTexUrls].map((texUrl) => this.getMaterialAsync(texUrl)));
 
         const skinGroup = new THREE.Group();
         skinGroup.name = 'intro_skin_group';
