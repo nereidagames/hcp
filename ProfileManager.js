@@ -6,12 +6,12 @@ import { modalPreview } from './ModalPreview.js';
 
 function getVipBadgeUrl(tier) {
     switch (tier) {
-        case 'star_vip': return 'icons/star-vip-badge.png';
-        case 'elite_vip': return 'icons/elite-vip-badge.png';
-        case 'super_vip': return 'icons/super-vip-badge.png';
+        case 'star_vip': return 'https://assets-hcp.netlify.app/icons/star-vip-badge.png';
+        case 'elite_vip': return 'https://assets-hcp.netlify.app/icons/elite-vip-badge.png';
+        case 'super_vip': return 'https://assets-hcp.netlify.app/icons/super-vip-badge.png';
         case 'vip':
         default:
-            return 'icons/normal-vip-badge.png';
+            return 'https://assets-hcp.netlify.app/icons/normal-vip-badge.png';
     }
 }
 
@@ -84,7 +84,7 @@ const PLAYER_PROFILE_TEMPLATE = `
             left: -10px; 
             width: 76px; 
             height: 76px; 
-            background: url('icons/icon-level.png') center/contain no-repeat; 
+            background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; 
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -236,7 +236,7 @@ const PLAYER_PROFILE_TEMPLATE = `
 
                 <div class="profile-sidebar">
                     <div id="btn-profile-wall" class="sidebar-btn">
-                        <div class="sidebar-icon" style="background-image: url('icons/sciana.png');"></div>
+                        <div class="sidebar-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/sciana.png');"></div>
                         <span class="sidebar-label">Ściana</span>
                     </div>
                 </div>
@@ -320,7 +320,7 @@ const OTHER_PLAYER_PROFILE_TEMPLATE = `
             left: -10px; 
             width: 76px; 
             height: 76px; 
-            background: url('icons/icon-level.png') center/contain no-repeat; 
+            background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; 
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -405,7 +405,7 @@ const OTHER_PLAYER_PROFILE_TEMPLATE = `
             z-index: 10; 
         }
         .bsp-corner-btn:active { transform: translateY(3px); box-shadow: none; }
-        .btn-report { left: 14px; background: #535c68 url('icons/alert.png') center/60% no-repeat; }
+        .btn-report { left: 14px; background: #535c68 url('https://assets-hcp.netlify.app/icons/alert.png') center/60% no-repeat; }
         .btn-friend-action { right: 14px; background: linear-gradient(to bottom, #e74c3c, #c0392b); }
 
         .bsp-sidebar { 
@@ -483,10 +483,10 @@ const OTHER_PLAYER_PROFILE_TEMPLATE = `
                 </div>
 
                 <div class="bsp-sidebar">
-                    <div id="btn-other-wall" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('icons/sciana.png');"></div><div class="bsp-btn-label">Ściana</div></div>
-                    <div id="btn-other-chat" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('icons/icon-chat.png');"></div><div class="bsp-btn-label">Czat</div></div>
-                    <div id="btn-other-smile" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('icons/usmiech.png');"></div><div class="bsp-btn-label">Uśmiech</div></div>
-                    <div class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('icons/icon-home.png');"></div><div class="bsp-btn-label">Dom</div></div>
+                    <div id="btn-other-wall" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/sciana.png');"></div><div class="bsp-btn-label">Ściana</div></div>
+                    <div id="btn-other-chat" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-chat.png');"></div><div class="bsp-btn-label">Czat</div></div>
+                    <div id="btn-other-smile" class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/usmiech.png');"></div><div class="bsp-btn-label">Uśmiech</div></div>
+                    <div class="bsp-side-btn"><div class="bsp-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-home.png');"></div><div class="bsp-btn-label">Dom</div></div>
                 </div>
             </div>
         </div>
