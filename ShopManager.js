@@ -1,5 +1,7 @@
 /* PLIK: ShopManager.js */
 
+import { getAssetUrl } from './Config.js';
+
 const SHOP_DATA_BACKUP = [
     { id: 6, name: 'Gładki', texturePath: 'textures/gladki.png', cost: 150, category: 'block' },
     { id: 7, name: 'Karton', texturePath: 'textures/karton.png', cost: 200, category: 'block' },
@@ -61,7 +63,7 @@ const TEMPLATE = `
             display: flex;
             flex-direction: column;
             align-items: center;
-            cursor: url('icons/cursor.png'), auto;
+            cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
             transition: transform 0.1s;
             position: relative;
         }
@@ -69,7 +71,7 @@ const TEMPLATE = `
 
         .shop-btn-box {
             width: 110px; height: 110px;
-            background-image: url('icons/NavigationButton.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/NavigationButton.png');
             background-size: 100% 100%;
             background-repeat: no-repeat;
             background-position: center;
@@ -147,7 +149,7 @@ const TEMPLATE = `
         
         .shop-buy-btn {
             background: #2ecc71; border: 2px solid white; border-radius: 8px;
-            padding: 5px 15px; color: white; font-family: inherit; cursor: url('icons/cursor.png'), auto;
+            padding: 5px 15px; color: white; font-family: inherit; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
             display: flex; align-items: center; gap: 5px; font-size: 16px;
             box-shadow: 0 4px 0 #27ae60;
         }
@@ -171,16 +173,16 @@ const TEMPLATE = `
                 <h1 class="shop-header-title">Kup</h1>
                 <div class="shop-grid-container">
                     
-                    <div class="shop-nav-item" id="btn-shop-blocks"><div class="shop-btn-box blue-style"><img src="icons/Blocks.png" class="shop-icon" onerror="this.src='icons/icon-build.png'"><span class="shop-label">Klocki</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-weapon"><div class="shop-btn-box blue-style"><img src="icons/Weapons.png" class="shop-icon" onerror="this.src='icons/icon-more.png'"><span class="shop-label">Broń</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-legs"><div class="shop-btn-box blue-style"><img src="icons/Legs.png" class="shop-icon" onerror="this.src='icons/icon-jump.png'"><span class="shop-label">Przedmioty dolne</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-vip"><div class="shop-btn-box blue-style"><img src="icons/vip.png" class="shop-icon" onerror="this.src='icons/vip_badge.png'"><span class="shop-label">VIP</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-pets"><div class="shop-btn-box blue-style"><img src="icons/Pets.png" class="shop-icon" onerror="this.src='icons/icon-friends.png'"><span class="shop-label">Zwierzaki</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-blocks"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Blocks.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'"><span class="shop-label">Klocki</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-weapon"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Weapons.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-more.png'"><span class="shop-label">Broń</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-legs"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Legs.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-jump.png'"><span class="shop-label">Przedmioty dolne</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-vip"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/vip.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/vip_badge.png'"><span class="shop-label">VIP</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-pets"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Pets.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-friends.png'"><span class="shop-label">Zwierzaki</span></div></div>
 
-                    <div class="shop-nav-item" id="btn-shop-addons"><div class="shop-btn-box blue-style"><img src="icons/WorldSpecials.png" class="shop-icon" onerror="this.src='icons/icon-newworld.png'"><span class="shop-label">Dodatki Do Światów</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-skybox"><div class="shop-btn-box blue-style"><img src="icons/Skydomes.png" class="shop-icon" onerror="this.src='icons/icon-discover.png'"><span class="shop-label">Panorama nieba</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-bg"><div class="shop-btn-box blue-style"><img src="icons/Backgrounds.png" class="shop-icon" onerror="this.src='icons/icon-build.png'"><span class="shop-label">Tła</span></div></div>
-                    <div class="shop-nav-item" id="btn-shop-music"><div class="shop-btn-box blue-style"><img src="icons/Music.png" class="shop-icon" onerror="this.src='icons/icon-play.png'"><span class="shop-label">Muzyka</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-addons"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/WorldSpecials.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-newworld.png'"><span class="shop-label">Dodatki Do Światów</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-skybox"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Skydomes.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-discover.png'"><span class="shop-label">Panorama nieba</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-bg"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Backgrounds.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'"><span class="shop-label">Tła</span></div></div>
+                    <div class="shop-nav-item" id="btn-shop-music"><div class="shop-btn-box blue-style"><img src="https://assets-hcp.netlify.app/icons/Music.png" class="shop-icon" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-play.png'"><span class="shop-label">Muzyka</span></div></div>
 
                 </div>
             </div>
@@ -322,9 +324,10 @@ export class ShopManager {
             const div = document.createElement('div');
             div.className = 'shop-list-item';
             
+            const thumbUrl = getAssetUrl(item.texturePath);
             const thumbStyle = item.isLegs
-                ? `background-image: url('${item.texturePath}'), url('icons/Legs.png'); background-size: contain; background-repeat: no-repeat;`
-                : `background-image: url('${item.texturePath}');`;
+                ? `background-image: url('${thumbUrl}'), url('https://assets-hcp.netlify.app/icons/Legs.png'); background-size: contain; background-repeat: no-repeat;`
+                : `background-image: url('${thumbUrl}');`;
 
             div.innerHTML = `
                 <div class="shop-item-info">
@@ -334,7 +337,7 @@ export class ShopManager {
                 <div class="shop-item-action">
                     ${isOwned 
                         ? `<span class="owned-label text-outline">Posiadane</span>` 
-                        : `<button class="shop-buy-btn text-outline">${item.cost} <img src="icons/icon-coin.png" width="20"></button>`
+                        : `<button class="shop-buy-btn text-outline">${item.cost} <img src="https://assets-hcp.netlify.app/icons/icon-coin.png" width="20"></button>`
                     }
                 </div>
             `;
