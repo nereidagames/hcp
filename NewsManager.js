@@ -111,7 +111,7 @@ const TEMPLATE = `
         }
         .footer-chest {
             width: 50px; height: 50px;
-            background: url('icons/icon-shop.png') center/contain no-repeat;
+            background: url('https://assets-hcp.netlify.app/icons/icon-shop.png') center/contain no-repeat;
             filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
         }
     </style>
@@ -221,9 +221,9 @@ export class NewsManager {
 
             if (item.type === 'smile') {
                 // --- UŚMIECH ---
-                iconUrl = "url('icons/usmiech.png')"; 
+                iconUrl = "url('https://assets-hcp.netlify.app/icons/usmiech.png')"; 
                 titleText = "Uśmiech";
-                const senderAvatar = item.source_user_skin || 'icons/avatar_placeholder.png';
+                const senderAvatar = item.source_user_skin || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
                 const senderName = item.source_username || 'Ktoś';
                 
                 descHtml = `
@@ -234,12 +234,12 @@ export class NewsManager {
                 `;
             } 
             else if (item.type.includes('like')) {
-                iconUrl = "url('icons/icon-like.png')";
+                iconUrl = "url('https://assets-hcp.netlify.app/icons/icon-like.png')";
                 titleText = "Polubienie";
                 descHtml = `<span>Inny gracz polubił Twój element</span>`;
             } 
             else {
-                iconUrl = "url('icons/icon-shop.png')";
+                iconUrl = "url('https://assets-hcp.netlify.app/icons/icon-shop.png')";
                 titleText = "Nagroda";
                 descHtml = `<span>Otrzymałeś nagrodę systemową</span>`;
             }
@@ -255,7 +255,7 @@ export class NewsManager {
                   <div class="news-desc">${descHtml}</div>
               </div>
               <div class="news-action-area">
-                  <div class="news-reward-val">${rewardText} <img src="icons/icon-level.png" width="16"></div>
+                  <div class="news-reward-val">${rewardText} <img src="https://assets-hcp.netlify.app/icons/icon-level.png" width="16"></div>
                   <button class="btn-claim-one text-outline">Odbierz!</button>
               </div>
             `;
