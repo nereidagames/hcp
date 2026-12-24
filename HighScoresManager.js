@@ -2,12 +2,12 @@ import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
 
 function getVipBadgeUrl(tier) {
     switch (tier) {
-        case 'star_vip': return 'icons/star-vip-badge.png';
-        case 'elite_vip': return 'icons/elite-vip-badge.png';
-        case 'super_vip': return 'icons/super-vip-badge.png';
+        case 'star_vip': return 'https://assets-hcp.netlify.app/icons/star-vip-badge.png';
+        case 'elite_vip': return 'https://assets-hcp.netlify.app/icons/elite-vip-badge.png';
+        case 'super_vip': return 'https://assets-hcp.netlify.app/icons/super-vip-badge.png';
         case 'vip':
         default:
-            return 'icons/normal-vip-badge.png';
+            return 'https://assets-hcp.netlify.app/icons/normal-vip-badge.png';
     }
 }
 
@@ -48,7 +48,7 @@ const TEMPLATE = `
             left: 10px;
             width: 44px; 
             height: 42px;
-            background: transparent url('icons/icon-back.png') center/contain no-repeat;
+            background: transparent url('https://assets-hcp.netlify.app/icons/icon-back.png') center/contain no-repeat;
             border: none;
             cursor: pointer;
             z-index: 100;
@@ -134,7 +134,7 @@ const TEMPLATE = `
             transform: translateY(-50%); 
             width: 24px; 
             height: 24px; 
-            background: url('icons/icon-level.png') center/contain no-repeat; 
+            background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; 
         }
 
         /* LISTA */
@@ -187,7 +187,7 @@ const TEMPLATE = `
         .hs-level-star { 
             width: 32px; 
             height: 32px; 
-            background: url('icons/icon-level.png') center/contain no-repeat; 
+            background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; 
             display: flex; 
             justify-content: center; 
             align-items: center;
@@ -323,31 +323,31 @@ const TEMPLATE = `
 
                 <div class="hs-tabs">
                     <div class="hs-tab active">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-level.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-level.png');"></div>
                         <div class="hs-tab-label">HyperCubes</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-build.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-build.png');"></div>
                         <div class="hs-tab-label">Konstruktorzy</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-parkour.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-parkour.png');"></div>
                         <div class="hs-tab-label">Parkour</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/kopanie.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/kopanie.png');"></div>
                         <div class="hs-tab-label">Górnicy</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-parkour.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-parkour.png');"></div>
                         <div class="hs-tab-label">Niszczyciele</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-parkour.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-parkour.png');"></div>
                         <div class="hs-tab-label">Fotografowie</div>
                     </div>
                     <div class="hs-tab" style="filter: grayscale(1); opacity: 0.5;">
-                        <div class="hs-tab-icon" style="background-image: url('icons/icon-parkour.png');"></div>
+                        <div class="hs-tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-parkour.png');"></div>
                         <div class="hs-tab-label">Zwycięzcy</div>
                     </div>
                 </div>
@@ -370,7 +370,7 @@ const TEMPLATE = `
             <div id="hs-info-modal">
                 <h3 style="color: #f1c40f; margin-bottom: 15px; text-shadow: 2px 2px 0 #000;">Jak to działa?</h3>
                 <p style="color: white; margin: 10px 0; font-size: 14px; line-height: 1.5;">
-                    <img src="icons/icon-level.png" width="20" style="vertical-align: middle;"> <b>BlockStars:</b><br>
+                    <img src="https://assets-hcp.netlify.app/icons/icon-level.png" width="20" style="vertical-align: middle;"> <b>BlockStars:</b><br>
                     HyperCubes: Najlepsi gracze według punktów doświadczenia (XP)<br><br>
                     Konstruktorzy: Suma polubień Twoich dzieł
                 </p>
@@ -540,7 +540,7 @@ export class HighScoresManager {
             const rank = startRank + index;
             const isMe = user.id === this.myId;
             const score = parseInt(user.total_xp || 0).toLocaleString();
-            const avatarUrl = user.current_skin_thumbnail ? `url('${user.current_skin_thumbnail}')` : "url('icons/avatar_placeholder.png')";
+            const avatarUrl = user.current_skin_thumbnail ? `url('${user.current_skin_thumbnail}')` : "url('https://assets-hcp.netlify.app/icons/avatar_placeholder.png')";
             const level = user.level || 1;
 
             // Sprawdzenie czy gracz posiada aktywny status VIP
