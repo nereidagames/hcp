@@ -19,7 +19,7 @@ const VICTORY_TEMPLATE = `
         }
         .bsp-victory-container { display: flex; gap: 40px; align-items: center; transform: scale(0.9); }
         .bsp-title-header { position: absolute; top: 10%; display: flex; align-items: center; gap: 15px; }
-        .bsp-cup-icon { width: 80px; height: 80px; background: url('icons/icon-level.png') center/contain no-repeat; filter: hue-rotate(45deg); }
+        .bsp-cup-icon { width: 80px; height: 80px; background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; filter: hue-rotate(45deg); }
         .bsp-gotowe-text { font-size: 80px; background: linear-gradient(to bottom, #f1c40f, #e67e22); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 4px 4px 0 #c0392b; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
         .bsp-center-circle { width: 400px; height: 400px; background: rgba(0,0,0,0.5); border-radius: 50%; border: 10px solid #555; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 50px #000; }
         .bsp-finish-flag { font-size: 30px; margin-right: 10px; }
@@ -28,7 +28,7 @@ const VICTORY_TEMPLATE = `
         .bsp-lbl { color: #a29bfe; text-align: right; width: 55%; text-shadow: 1px 1px 0 #000; }
         .bsp-val { color: white; text-align: left; width: 40%; font-family: monospace; font-weight: bold; }
         .bsp-pb-badge { position: absolute; left: -120px; bottom: 20px; width: 150px; text-align: center; }
-        .bsp-pb-icon { width: 100px; height: 100px; background: url('icons/vip_badge.png') center/contain no-repeat; margin: 0 auto; filter: hue-rotate(180deg); }
+        .bsp-pb-icon { width: 100px; height: 100px; background: url('https://assets-hcp.netlify.app/icons/vip_badge.png') center/contain no-repeat; margin: 0 auto; filter: hue-rotate(180deg); }
         .bsp-pb-text { color: #00cec9; font-size: 16px; text-shadow: 2px 2px 0 #000; margin-top: 5px; }
         .bsp-map-card { width: 200px; height: 280px; background: #74b9ff; border: 4px solid white; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); }
         .bsp-map-header { background: #0984e3; color: white; text-align: center; padding: 5px; font-size: 14px; text-shadow: 1px 1px 0 #000; }
@@ -78,7 +78,7 @@ const VICTORY_TEMPLATE = `
                     <span class="bsp-lbl" style="color:#55efc4;">Najlepszy osobisty</span>
                     <span id="bsp-rec-personal" class="bsp-val">--:--.--</span>
                 </div>
-                <div style="margin-top:10px; width:80px; height:120px; background:url('icons/avatar_placeholder.png') center/contain no-repeat;"></div>
+                <div style="margin-top:10px; width:80px; height:120px; background:url('https://assets-hcp.netlify.app/icons/avatar_placeholder.png') center/contain no-repeat;"></div>
             </div>
             <div style="display:flex;">
                 <div class="bsp-map-card">
@@ -90,7 +90,7 @@ const VICTORY_TEMPLATE = `
                     </div>
                 </div>
                 <div class="bsp-side-actions">
-                    <div class="bsp-action-btn-sq"><img src="icons/icon-like.png" style="width:30px;"></div>
+                    <div class="bsp-action-btn-sq"><img src="https://assets-hcp.netlify.app/icons/icon-like.png" style="width:30px;"></div>
                     <div class="bsp-action-btn-sq">💬</div>
                 </div>
             </div>
@@ -114,7 +114,7 @@ const REWARD_TEMPLATE = `
         .bsp-box-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; color: white; font-size: 24px; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
         .bsp-vip-promo { position: absolute; right: -10px; top: 40%; background: #f39c12; border: 2px solid white; border-radius: 8px; padding: 5px; transform: rotate(-10deg); box-shadow: 2px 2px 5px rgba(0,0,0,0.3); text-align: center; font-size: 10px; color: white; text-shadow: 1px 1px 0 #000; cursor: pointer; }
         .bsp-progress-wrapper { width: 600px; height: 50px; position: relative; display: flex; align-items: center; justify-content: center; margin-top: 20px; }
-        .bsp-star-badge { width: 70px; height: 70px; background: url('icons/icon-level.png') center/contain no-repeat; display: flex; justify-content: center; align-items: center; font-size: 24px; color: white; text-shadow: 2px 2px 0 #000; z-index: 2; }
+        .bsp-star-badge { width: 70px; height: 70px; background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; display: flex; justify-content: center; align-items: center; font-size: 24px; color: white; text-shadow: 2px 2px 0 #000; z-index: 2; }
         .bsp-bar-frame { flex: 1; height: 40px; background: rgba(0,0,0,0.5); border: 3px solid #3498db; border-radius: 20px; margin: 0 -15px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
         .bsp-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #2ecc71; width: 0%; transition: width 1s ease-out; }
         .bsp-bar-text { position: relative; z-index: 1; color: white; font-size: 14px; text-shadow: 1px 1px 0 #000; }
@@ -162,9 +162,9 @@ const REWARD_TEMPLATE = `
             <div class="bsp-star-badge" id="bsp-lvl-next">2</div>
         </div>
         <div class="bsp-nav-row">
-            <div id="bsp-btn-home" class="bsp-nav-btn btn-home"><div class="bsp-icon-large" style="background-image:url('icons/icon-home.png')"></div></div>
-            <div id="bsp-btn-replay" class="bsp-nav-btn btn-replay"><div class="bsp-icon-large" style="background-image:url('icons/icon-restart.png')"></div></div>
-            <div id="bsp-btn-next" class="bsp-nav-btn btn-next"><div class="bsp-icon-large" style="background-image:url('icons/icon-next.png')"></div></div>
+            <div id="bsp-btn-home" class="bsp-nav-btn btn-home"><div class="bsp-icon-large" style="background-image:url('https://assets-hcp.netlify.app/icons/icon-home.png')"></div></div>
+            <div id="bsp-btn-replay" class="bsp-nav-btn btn-replay"><div class="bsp-icon-large" style="background-image:url('https://assets-hcp.netlify.app/icons/icon-restart.png')"></div></div>
+            <div id="bsp-btn-next" class="bsp-nav-btn btn-next"><div class="bsp-icon-large" style="background-image:url('https://assets-hcp.netlify.app/icons/icon-next.png')"></div></div>
         </div>
     </div>
 `;
@@ -187,7 +187,6 @@ export class ParkourManager {
         this.onExitParkour = null;
         this.onReplayParkour = null;
 
-        // POPRAWKA: Automatyczna inicjalizacja szablonów w DOM zaraz po utworzeniu managera
         this.initialize();
     }
     
@@ -246,7 +245,6 @@ export class ParkourManager {
     }
     
     init(worldData) {
-        // Gwarancja istnienia elementów DOM
         this.initialize();
 
         this.startPositions = [];
@@ -301,7 +299,6 @@ export class ParkourManager {
         
         const playerPos = this.game.characterManager.character.position;
         
-        // Reset czasu, gdy gracz wejdzie na blok startowy
         let onStart = false;
         for (const startPos of this.startPositions) {
             const dx = Math.abs(playerPos.x - startPos.x);
@@ -323,7 +320,6 @@ export class ParkourManager {
             return;
         }
         
-        // Jeśli zszedł ze startu, zacznij liczyć
         if (!this.isRunning && this.elapsedTime === 0) {
             this.isRunning = true;
         }
@@ -332,7 +328,6 @@ export class ParkourManager {
             this.elapsedTime += deltaTime;
             this.ui.updateParkourTimer(this.formatTime(this.elapsedTime));
             
-            // Sprawdzenie wejścia na metę
             for (const metaPos of this.metaPositions) {
                 const distance = playerPos.distanceTo(metaPos);
                 if (distance < 1.5) {
@@ -350,14 +345,12 @@ export class ParkourManager {
         const finalTime = this.formatTime(this.elapsedTime);
         const timeMs = Math.floor(this.elapsedTime * 1000);
         
-        // Blokada sterowania gracza i kamery
         if (this.onVictoryScreenOpen) {
             this.onVictoryScreenOpen();
         } else if (this.ui?.onVictoryScreenOpen) {
             this.ui.onVictoryScreenOpen();
         }
 
-        // POPRAWKA: Pokazujemy ekran zwycięstwa NATYCHMIAST bez czekania na odpowiedź sieciową
         this.showVictoryScreen(finalTime, null);
         
         const token = localStorage.getItem(STORAGE_KEYS.JWT_TOKEN);
@@ -397,7 +390,6 @@ export class ParkourManager {
             const timeEl = document.getElementById('bsp-run-time');
             if (timeEl) timeEl.textContent = timeStr;
             
-            // Domyślne dane karty świata
             const mapNameEl = document.getElementById('bsp-map-name');
             const mapThumbEl = document.getElementById('bsp-map-thumb');
             if (mapNameEl) mapNameEl.textContent = this.currentWorldData?.name || 'Parkour';
@@ -487,7 +479,6 @@ export class ParkourManager {
                 this.ui.updateLevelInfo(lvl, xp, max);
             }
         } else {
-            // Wartości domyślne dla rozgrywki lokalnej / offline
             if (rewXp) rewXp.textContent = '50';
             if (rewCoins) rewCoins.textContent = '25';
             if (vipXp) vipXp.textContent = '100';
