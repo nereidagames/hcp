@@ -127,7 +127,7 @@ const TEMPLATE = `
             transform: translateY(-50%);
             width: 44px;
             height: 40px;
-            background: transparent url('icons/icon-back.png') center/contain no-repeat;
+            background: transparent url('https://assets-hcp.netlify.app/icons/icon-back.png') center/contain no-repeat;
             border: none;
             cursor: pointer;
             transition: transform 0.1s;
@@ -567,7 +567,7 @@ export class MailManager {
             input.value = '';
 
             const container = document.getElementById('mail-chat-messages');
-            const myAvatar = localStorage.getItem('bsp_clone_player_avatar') || 'icons/avatar_placeholder.png';
+            const myAvatar = localStorage.getItem('bsp_clone_player_avatar') || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
 
             const row = document.createElement('div');
             row.className = 'bsp-msg-row sent';
@@ -694,7 +694,7 @@ export class MailManager {
             const timeStr = this.formatTimeAgo(msg.created_at);
             const isMeLastSender = msg.sender_username === myName;
             const previewText = (isMeLastSender ? 'Ty: ' : '') + msg.message_text;
-            const avatarUrl = msg.other_avatar || 'icons/avatar_placeholder.png';
+            const avatarUrl = msg.other_avatar || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
 
             div.innerHTML = `
                 ${isUnread ? '<div class="bsp-unread-badge">!</div>' : ''}
@@ -744,14 +744,14 @@ export class MailManager {
         container.innerHTML = '';
 
         const myName = localStorage.getItem(STORAGE_KEYS.PLAYER_NAME);
-        const myAvatar = localStorage.getItem('bsp_clone_player_avatar') || 'icons/avatar_placeholder.png';
+        const myAvatar = localStorage.getItem('bsp_clone_player_avatar') || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
 
         history.forEach(msg => {
             const isMine = msg.sender_username === myName;
             const row = document.createElement('div');
             row.className = `bsp-msg-row ${isMine ? 'sent' : 'received'}`;
 
-            const senderAvatar = isMine ? myAvatar : (msg.sender_avatar || 'icons/avatar_placeholder.png');
+            const senderAvatar = isMine ? myAvatar : (msg.sender_avatar || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png');
 
             if (isMine) {
                 row.innerHTML = `
@@ -809,7 +809,7 @@ export class MailManager {
             const row = document.createElement('div');
             row.className = 'bsp-composer-user-row';
 
-            const avatarUrl = f.current_skin_thumbnail || 'icons/avatar_placeholder.png';
+            const avatarUrl = f.current_skin_thumbnail || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png';
 
             row.innerHTML = `
                 <div class="bsp-row-avatar" style="background-image: url('${avatarUrl}'); width:44px; height:44px; margin-right:12px;"></div>
