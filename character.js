@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { LegsManager } from './LegsManager.js';
 import { STARTER_SKINS } from './StarterSkins.js';
+import { getAssetUrl } from './Config.js';
 
 export function createBaseCharacter(
     parentContainer,
@@ -44,6 +45,7 @@ export class CharacterManager {
     this.shadow = null;
     this.skinContainer = new THREE.Group();
     this.textureLoader = new THREE.TextureLoader();
+    this.textureLoader.setCrossOrigin('anonymous');
     this.materialsCache = {};
     this.tempCenter = new THREE.Vector3();
     this.sharedBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -137,24 +139,25 @@ export class CharacterManager {
     const blocksByTexture = {};
     skinData.forEach(blockData => {
         if (!blockData.texturePath) return;
-        if (!blocksByTexture[blockData.texturePath]) {
-            blocksByTexture[blockData.texturePath] = [];
+        const texUrl = getAssetUrl(blockData.texturePath);
+        if (!blocksByTexture[texUrl]) {
+            blocksByTexture[texUrl] = [];
         }
-        blocksByTexture[blockData.texturePath].push(blockData);
+        blocksByTexture[texUrl].push(blockData);
     });
     
     const dummy = new THREE.Object3D();
     
-    for (const [texturePath, blocks] of Object.entries(blocksByTexture)) {
-        let material = this.materialsCache[texturePath];
+    for (const [textureUrl, blocks] of Object.entries(blocksByTexture)) {
+        let material = this.materialsCache[textureUrl];
         
         if (!material) {
-            const texture = this.textureLoader.load(texturePath);
+            const texture = this.textureLoader.load(textureUrl);
             texture.magFilter = THREE.NearestFilter;
             texture.minFilter = THREE.NearestFilter;
             material = new THREE.MeshBasicMaterial({ map: texture });
-            material.userData.texturePath = texturePath;
-            this.materialsCache[texturePath] = material;
+            material.userData.texturePath = blocks[0].texturePath;
+            this.materialsCache[textureUrl] = material;
         }
         
         const instancedMesh = new THREE.InstancedMesh(this.sharedBoxGeometry, material, blocks.length);
