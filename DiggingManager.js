@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
+import { API_BASE_URL, STORAGE_KEYS, getAssetUrl } from './Config.js';
 
 const DIGGING_UI_HTML = `
     <style>
@@ -101,8 +101,8 @@ const DIGGING_UI_HTML = `
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
         }
         
-        .dig-health-icon { background-image: url('icons/health.png'); }
-        .dig-crystal-icon { background-image: url('icons/crystal.png'); }
+        .dig-health-icon { background-image: url('https://assets-hcp.netlify.app/icons/health.png'); }
+        .dig-crystal-icon { background-image: url('https://assets-hcp.netlify.app/icons/crystal.png'); }
         
         .dig-stat-bar {
             flex: 1;
@@ -160,7 +160,7 @@ const DIGGING_UI_HTML = `
         .dig-zoins-icon {
             width: 40px;
             height: 40px;
-            background-image: url('icons/icon-coin.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/icon-coin.png');
             background-size: contain;
             background-repeat: no-repeat;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
@@ -169,7 +169,7 @@ const DIGGING_UI_HTML = `
         .dig-dynamite-icon {
             width: 40px;
             height: 40px;
-            background-image: url('icons/dynamite.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/dynamite.png');
             background-size: contain;
             background-repeat: no-repeat;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
@@ -188,7 +188,7 @@ const DIGGING_UI_HTML = `
         .dig-player-icon {
             width: 30px;
             height: 30px;
-            background-image: url('icons/icon-friends.png');
+            background-image: url('https://assets-hcp.netlify.app/icons/icon-friends.png');
             background-size: contain;
             background-repeat: no-repeat;
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
@@ -605,7 +605,9 @@ export class DiggingManager {
 
         if (skyId === 200) {
             const geometry = new THREE.SphereGeometry(500, 60, 40);
-            const texture = new THREE.TextureLoader().load('textures/sky/clouds.png');
+            const texLoader = new THREE.TextureLoader();
+            texLoader.setCrossOrigin('anonymous');
+            const texture = texLoader.load(getAssetUrl('textures/sky/clouds.png'));
             const material = new THREE.MeshBasicMaterial({
                 map: texture,
                 side: THREE.BackSide
