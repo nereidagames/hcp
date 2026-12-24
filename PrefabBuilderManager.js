@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BuildCameraController } from './BuildCameraController.js';
 import { PrefabStorage } from './PrefabStorage.js';
+import { getAssetUrl } from './Config.js';
 
 export class PrefabBuilderManager {
   constructor(game, loadingManager, blockManager) {
@@ -25,6 +26,7 @@ export class PrefabBuilderManager {
     this.recentBlocks = [];
     
     this.textureLoader = new THREE.TextureLoader(loadingManager);
+    this.textureLoader.setCrossOrigin('anonymous');
     this.materials = {};
     this.sharedBoxGeometry = new THREE.BoxGeometry(1, 1, 1);
 
@@ -48,11 +50,13 @@ export class PrefabBuilderManager {
   preloadTextures() {
     const allBlocks = this.blockManager.getAllBlockDefinitions();
     allBlocks.forEach(blockType => {
-      if (!this.materials[blockType.texturePath]) {
-        const texture = this.textureLoader.load(blockType.texturePath);
+      if (!blockType.texturePath) return;
+      const texUrl = getAssetUrl(blockType.texturePath);
+      if (!this.materials[texUrl]) {
+        const texture = this.textureLoader.load(texUrl);
         texture.magFilter = THREE.NearestFilter;
         texture.minFilter = THREE.NearestMipmapNearestFilter;
-        this.materials[blockType.texturePath] = new THREE.MeshBasicMaterial({ map: texture });
+        this.materials[texUrl] = new THREE.MeshBasicMaterial({ map: texture });
       }
     });
   }
@@ -141,7 +145,7 @@ export class PrefabBuilderManager {
       this.recentBlocks.forEach(blockType => {
           const slot = document.createElement('div');
           slot.className = 'hotbar-slot';
-          slot.style.backgroundImage = `url(${blockType.texturePath})`;
+          slot.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           if (this.selectedBlockType && this.selectedBlockType.name === blockType.name) {
               slot.classList.add('active');
           }
@@ -157,7 +161,7 @@ export class PrefabBuilderManager {
       this.blockTypes.forEach(blockType => {
           const blockItem = document.createElement('div');
           blockItem.className = 'block-item';
-          blockItem.style.backgroundImage = `url(${blockType.texturePath})`;
+          blockItem.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           blockItem.style.backgroundSize = 'cover';
           blockItem.onclick = () => {
               this.selectBlockType(blockType);
@@ -187,7 +191,7 @@ export class PrefabBuilderManager {
   createPreviewBlock() {
     if (!this.selectedBlockType) return;
     const previewGeo = this.sharedBoxGeometry;
-    const previewMat = this.materials[this.selectedBlockType.texturePath].clone();
+    const previewMat = this.materials[getAssetUrl(this.selectedBlockType.texturePath)].clone();
     previewMat.transparent = true;
     previewMat.opacity = 0.6;
     this.previewBlock = new THREE.Mesh(previewGeo, previewMat);
@@ -232,7 +236,7 @@ export class PrefabBuilderManager {
       this.selectedBlockType = blockType;
       if (this.previewBlock) {
         if (this.previewBlock.material) this.previewBlock.material.dispose();
-        const nextMat = this.materials[blockType.texturePath].clone();
+        const nextMat = this.materials[getAssetUrl(blockType.texturePath)].clone();
         nextMat.transparent = true;
         nextMat.opacity = 0.6;
         this.previewBlock.material = nextMat;
@@ -296,7 +300,7 @@ export class PrefabBuilderManager {
   placeBlock() {
     if (!this.selectedBlockType || !this.previewBlock) return;
     const blockGeo = this.sharedBoxGeometry;
-    const blockMat = this.materials[this.selectedBlockType.texturePath];
+    const blockMat = this.materials[getAssetUrl(this.selectedBlockType.texturePath)];
     const newBlock = new THREE.Mesh(blockGeo, blockMat);
     newBlock.userData.texturePath = this.selectedBlockType.texturePath;
     newBlock.position.copy(this.previewBlock.position);
