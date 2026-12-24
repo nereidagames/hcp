@@ -5,7 +5,7 @@ import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
 const VIP_TIERS_DATA = {
     vip: {
         name: 'VIP',
-        badge: 'icons/normal-vip-badge.png',
+        badge: 'https://assets-hcp.netlify.app/icons/normal-vip-badge.png',
         color: '#f1c40f',
         bgGradient: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
         packages: [
@@ -17,7 +17,7 @@ const VIP_TIERS_DATA = {
     },
     super_vip: {
         name: 'Super VIP',
-        badge: 'icons/super-vip-badge.png',
+        badge: 'https://assets-hcp.netlify.app/icons/super-vip-badge.png',
         color: '#9b59b6',
         bgGradient: 'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
         packages: [
@@ -29,7 +29,7 @@ const VIP_TIERS_DATA = {
     },
     elite_vip: {
         name: 'Elite VIP',
-        badge: 'icons/elite-vip-badge.png',
+        badge: 'https://assets-hcp.netlify.app/icons/elite-vip-badge.png',
         color: '#e74c3c',
         bgGradient: 'linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%)',
         packages: [
@@ -41,7 +41,7 @@ const VIP_TIERS_DATA = {
     },
     star_vip: {
         name: 'Star VIP',
-        badge: 'icons/star-vip-badge.png',
+        badge: 'https://assets-hcp.netlify.app/icons/star-vip-badge.png',
         color: '#3498db',
         bgGradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
         packages: [
@@ -258,7 +258,7 @@ const TEMPLATE = `
         .vip-coin-icon-small {
             width: 18px;
             height: 18px;
-            background: url('icons/icon-coin.png') center/contain no-repeat;
+            background: url('https://assets-hcp.netlify.app/icons/icon-coin.png') center/contain no-repeat;
         }
     </style>
 
@@ -283,19 +283,19 @@ const TEMPLATE = `
                 <!-- ZAKŁADKI 4 RANG -->
                 <div class="vip-tier-tabs">
                     <div class="vip-tier-tab active" data-tier="vip">
-                        <div class="vip-tab-badge-icon" style="background-image: url('icons/normal-vip-badge.png');"></div>
+                        <div class="vip-tab-badge-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/normal-vip-badge.png');"></div>
                         <span>VIP</span>
                     </div>
                     <div class="vip-tier-tab" data-tier="super_vip">
-                        <div class="vip-tab-badge-icon" style="background-image: url('icons/super-vip-badge.png');"></div>
+                        <div class="vip-tab-badge-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/super-vip-badge.png');"></div>
                         <span>Super VIP</span>
                     </div>
                     <div class="vip-tier-tab" data-tier="elite_vip">
-                        <div class="vip-tab-badge-icon" style="background-image: url('icons/elite-vip-badge.png');"></div>
+                        <div class="vip-tab-badge-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/elite-vip-badge.png');"></div>
                         <span>Elite VIP</span>
                     </div>
                     <div class="vip-tier-tab" data-tier="star_vip">
-                        <div class="vip-tab-badge-icon" style="background-image: url('icons/star-vip-badge.png');"></div>
+                        <div class="vip-tab-badge-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/star-vip-badge.png');"></div>
                         <span>Star VIP</span>
                     </div>
                 </div>
@@ -365,17 +365,17 @@ export class VipManager {
         const isVipActive = this.isVipActive();
 
         if (isVipActive) {
-            let badgeUrl = 'icons/normal-vip-badge.png';
-            if (this.vipTier === 'super_vip') badgeUrl = 'icons/super-vip-badge.png';
-            else if (this.vipTier === 'elite_vip') badgeUrl = 'icons/elite-vip-badge.png';
-            else if (this.vipTier === 'star_vip') badgeUrl = 'icons/star-vip-badge.png';
+            let badgeUrl = 'https://assets-hcp.netlify.app/icons/normal-vip-badge.png';
+            if (this.vipTier === 'super_vip') badgeUrl = 'https://assets-hcp.netlify.app/icons/super-vip-badge.png';
+            else if (this.vipTier === 'elite_vip') badgeUrl = 'https://assets-hcp.netlify.app/icons/elite-vip-badge.png';
+            else if (this.vipTier === 'star_vip') badgeUrl = 'https://assets-hcp.netlify.app/icons/star-vip-badge.png';
 
             vipCornerBtn.style.backgroundImage = `url('${badgeUrl}')`;
             vipCornerBtn.style.backgroundSize = 'contain';
             vipCornerBtn.style.backgroundPosition = 'center';
             vipCornerBtn.title = `Ranga: ${this.getTierDisplayName(this.vipTier)}`;
         } else {
-            vipCornerBtn.style.backgroundImage = "url('icons/icon-vip1.png')";
+            vipCornerBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip1.png')";
             vipCornerBtn.style.backgroundSize = 'contain';
             vipCornerBtn.title = "Kup VIP";
         }
@@ -420,7 +420,7 @@ export class VipManager {
             const tierData = VIP_TIERS_DATA[this.vipTier];
             textEl.textContent = `Twój status: ${tierData?.name || 'VIP'}`;
             textEl.style.color = tierData?.color || '#f1c40f';
-            badgeEl.style.backgroundImage = `url('${tierData?.badge || 'icons/normal-vip-badge.png'}')`;
+            badgeEl.style.backgroundImage = `url('${tierData?.badge || 'https://assets-hcp.netlify.app/icons/normal-vip-badge.png'}')`;
             badgeEl.style.display = 'block';
             countEl.textContent = this.getRemainingTimeText();
         } else {
