@@ -1,5 +1,7 @@
+/* PLIK: AudioManager.js */
+
 import * as THREE from 'three';
-import { STORAGE_KEYS } from './Config.js';
+import { STORAGE_KEYS, getAssetUrl } from './Config.js';
 
 export class AudioManager {
     constructor(camera) {
@@ -24,7 +26,8 @@ export class AudioManager {
     }
 
     initLoginMusic() {
-        this.loginMusic = new Audio('sounds/loginscreen.mp3');
+        this.loginMusic = new Audio(getAssetUrl('sounds/loginscreen.mp3'));
+        this.loginMusic.crossOrigin = 'anonymous';
         this.loginMusic.loop = true;
         this.updateLoginMusicVolume();
     }
@@ -113,7 +116,7 @@ export class AudioManager {
         if (this.isNexusLoading) return;
         this.isNexusLoading = true;
 
-        this.audioLoader.load('sounds/nexus.mp3', (buffer) => {
+        this.audioLoader.load(getAssetUrl('sounds/nexus.mp3'), (buffer) => {
             this.nexusBuffer = buffer;
             this.isNexusLoading = false;
 
