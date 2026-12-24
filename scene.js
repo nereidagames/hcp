@@ -1,8 +1,7 @@
 /* PLIK: scene.js */
 
 import * as THREE from 'three';
-
-const API_BASE_URL = 'https://hypercubes-nexus-server.onrender.com';
+import { API_BASE_URL, getAssetUrl } from './Config.js';
 
 export class SceneManager {
   constructor(scene, loadingManager, blockManager) {
@@ -22,6 +21,7 @@ export class SceneManager {
     this.isInitialized = false;
     
     this.textureLoader = new THREE.TextureLoader(this.loadingManager);
+    this.textureLoader.setCrossOrigin('anonymous');
     this.materials = {};
     
     this.sharedCollisionGeometry = new THREE.BoxGeometry(1, 1, 1);
@@ -65,7 +65,7 @@ export class SceneManager {
 
     if (skyId === 200) {
       const geometry = new THREE.SphereGeometry(500, 32, 20);
-      const texture = this.textureLoader.load('textures/sky/clouds.png');
+      const texture = this.textureLoader.load(getAssetUrl('textures/sky/clouds.png'));
       texture.magFilter = THREE.LinearFilter;
       texture.minFilter = THREE.LinearMipmapLinearFilter;
       const material = new THREE.MeshBasicMaterial({
@@ -121,22 +121,23 @@ export class SceneManager {
 
               if (!block.texturePath) return;
 
-              if (!blocksByTexture[block.texturePath]) {
-                  blocksByTexture[block.texturePath] = [];
+              const texUrl = getAssetUrl(block.texturePath);
+              if (!blocksByTexture[texUrl]) {
+                  blocksByTexture[texUrl] = [];
               }
-              blocksByTexture[block.texturePath].push(block);
+              blocksByTexture[texUrl].push(block);
           });
 
           const dummy = new THREE.Object3D();
 
-          for (const [texturePath, blocks] of Object.entries(blocksByTexture)) {
-              let material = this.materials[texturePath];
+          for (const [textureUrl, blocks] of Object.entries(blocksByTexture)) {
+              let material = this.materials[textureUrl];
               if (!material) {
-                  const texture = this.textureLoader.load(texturePath);
+                  const texture = this.textureLoader.load(textureUrl);
                   texture.magFilter = THREE.NearestFilter;
                   texture.minFilter = THREE.NearestFilter;
                   material = new THREE.MeshBasicMaterial({ map: texture });
-                  this.materials[texturePath] = material;
+                  this.materials[textureUrl] = material;
               }
 
               const instancedMesh = new THREE.InstancedMesh(this.sharedCollisionGeometry, material, blocks.length);
