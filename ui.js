@@ -24,12 +24,12 @@ const HUD_HTML = `
         </div>
         
         <div id="btn-mail-open" class="top-bar-item">
-            <div class="player-avatar" style="background-image: url('icons/logo-poczta.png'); background-size: 90%; background-position: center; background-repeat: no-repeat; background-color: transparent;"></div>
+            <div class="player-avatar" style="background-image: url('https://assets-hcp.netlify.app/icons/logo-poczta.png'); background-size: 90%; background-position: center; background-repeat: no-repeat; background-color: transparent;"></div>
             <div class="player-name text-outline">Poczta</div>
         </div>
         
         <div id="btn-friends-open" class="top-bar-item">
-            <div class="player-avatar btn-friends" style="background-image: url('icons/icon-friends.png'); background-size: 90%; background-position: center; background-repeat: no-repeat; background-color: transparent;"></div>
+            <div class="player-avatar btn-friends" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-friends.png'); background-size: 90%; background-position: center; background-repeat: no-repeat; background-color: transparent;"></div>
             <div class="player-name text-outline">Przyjaciele</div>
         </div>
         
@@ -42,14 +42,14 @@ const HUD_HTML = `
         <div class="chat-top-row">
             <div class="chat-area" title="Kliknij, aby rozwinąć / zwinąć"></div>
             <button type="button" id="chat-toggle-button" title="Napisz wiadomość">
-                <img id="chat-toggle-icon" src="icons/saysomething.png" alt="Czat">
+                <img id="chat-toggle-icon" src="https://assets-hcp.netlify.app/icons/saysomething.png" alt="Czat">
             </button>
         </div>
 
         <form id="chat-form" style="display: none;">
             <input type="text" id="chat-input-field" placeholder="" autocomplete="off" maxlength="120">
             <button type="submit" id="chat-send-btn" title="Wyślij">
-                <img src="icons/send.png" alt="Wyślij" class="chat-action-icon">
+                <img src="https://assets-hcp.netlify.app/icons/send.png" alt="Wyślij" class="chat-action-icon">
             </button>
         </form>
     </div>
@@ -99,8 +99,8 @@ const GLOBAL_MODALS_HTML = `
         .nav-grid-container { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: auto; gap: 15px; justify-content: center; width: 100%; padding: 20px; }
         .nav-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform 0.1s; position: relative; }
         .nav-item:active { transform: scale(0.95); }
-        .nav-btn-box { width: 110px; height: 110px; background-image: url('icons/NavigationButton.png'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); padding-top: 15px; }
-        .nav-btn-box-green { width: 110px; height: 110px; background-image: url('icons/NavigationButtonGreen.png'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); padding-top: 15px; }
+        .nav-btn-box { width: 110px; height: 110px; background-image: url('https://assets-hcp.netlify.app/icons/NavigationButton.png'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); padding-top: 15px; }
+        .nav-btn-box-green { width: 110px; height: 110px; background-image: url('https://assets-hcp.netlify.app/icons/NavigationButtonGreen.png'); background-size: 100% 100%; background-repeat: no-repeat; background-position: center; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; position: relative; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); padding-top: 15px; }
         .nav-icon { width: 55%; height: 55%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); z-index: 1; }
         .nav-label { position: absolute; bottom: 12px; left: 0; width: 100%; color: white; font-size: 11px; font-family: 'Titan One', cursive; text-shadow: -1.5px -1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px 1.5px 0 #000; text-align: center; z-index: 2; pointer-events: none; line-height: 1; }
         .nav-badge { position: absolute; top: -5px; right: -5px; background-color: #e74c3c; color: white; border: 2px solid white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; font-size: 14px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.5); z-index: 10; }
@@ -120,7 +120,7 @@ const GLOBAL_MODALS_HTML = `
 
     <div id="explore-exit-button"></div>
     
-    <div id="world-size-panel" class="panel-modal"><div class="panel-content"><h2>Rozmiar</h2><div class="build-choice-grid"><div id="size-choice-new-small" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('icons/icon-smallworld.png');"></div><span>Mały</span></div><div id="size-choice-new-medium" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('icons/icon-mediumworld.png');"></div><span>Średni</span></div><div id="size-choice-new-large" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('icons/icon-bigworld.png');"></div><span>Duży</span></div></div><button class="panel-close-button">Anuluj</button></div></div>
+    <div id="world-size-panel" class="panel-modal"><div class="panel-content"><h2>Rozmiar</h2><div class="build-choice-grid"><div id="size-choice-new-small" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-smallworld.png');"></div><span>Mały</span></div><div id="size-choice-new-medium" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-mediumworld.png');"></div><span>Średni</span></div><div id="size-choice-new-large" class="build-choice-item"><div class="build-choice-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-bigworld.png');"></div><span>Duży</span></div></div><button class="panel-close-button">Anuluj</button></div></div>
     
     <div id="name-input-panel" class="panel-modal" style="display:none;">
         <div id="name-input-panel-container">
@@ -624,11 +624,11 @@ export class UIManager {
 
       if (isHidden) {
           form.style.display = 'flex';
-          if (icon) icon.src = 'icons/cancel.png';
+          if (icon) icon.src = 'https://assets-hcp.netlify.app/icons/cancel.png';
           if (input) input.focus();
       } else {
           form.style.display = 'none';
-          if (icon) icon.src = 'icons/saysomething.png';
+          if (icon) icon.src = 'https://assets-hcp.netlify.app/icons/saysomething.png';
           if (input) input.blur();
       }
   }
@@ -645,13 +645,13 @@ export class UIManager {
           if (v && this.onSendMessage) this.onSendMessage(v); 
           input.value = ''; 
           form.style.display = 'none'; 
-          if (icon) icon.src = 'icons/saysomething.png';
+          if (icon) icon.src = 'https://assets-hcp.netlify.app/icons/saysomething.png';
       }); 
 
       input.addEventListener('keydown', e => {
           if (e.key === 'Escape') {
               form.style.display = 'none';
-              if (icon) icon.src = 'icons/saysomething.png';
+              if (icon) icon.src = 'https://assets-hcp.netlify.app/icons/saysomething.png';
               input.blur();
           }
       });
@@ -679,7 +679,7 @@ export class UIManager {
                        const adminDiv = document.createElement('div');
                        adminDiv.className = 'nav-item';
                        adminDiv.id = 'admin-edit-nexus-btn';
-                       adminDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(180deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="icons/tworzenie.png" onerror="this.src='icons/icon-build.png'" class="nav-icon"><span class="nav-label">Edytuj Nexus</span></div>`;
+                       adminDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(180deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="https://assets-hcp.netlify.app/icons/tworzenie.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'" class="nav-icon"><span class="nav-label">Edytuj Nexus</span></div>`;
                        adminDiv.onclick = () => {
                            this.navigationManager.closePanel('more-options-panel');
                            if (this.onEditNexusClick) this.onEditNexusClick();
@@ -691,7 +691,7 @@ export class UIManager {
                       const loginEditDiv = document.createElement('div');
                       loginEditDiv.className = 'nav-item';
                       loginEditDiv.id = 'admin-edit-login-map-btn';
-                      loginEditDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(280deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="icons/tworzenie.png" onerror="this.src='icons/icon-build.png'" class="nav-icon"><span class="nav-label">Login Map</span></div>`;
+                      loginEditDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(280deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="https://assets-hcp.netlify.app/icons/tworzenie.png" onerror="this.src='https://assets-hcp.netlify.app/icons/icon-build.png'" class="nav-icon"><span class="nav-label">Login Map</span></div>`;
                       loginEditDiv.onclick = () => {
                           this.navigationManager.closePanel('more-options-panel');
                           if (this.onEditLoginMapClick) this.onEditLoginMapClick();
@@ -703,7 +703,7 @@ export class UIManager {
                     const starterSkinDiv = document.createElement('div');
                     starterSkinDiv.className = 'nav-item';
                     starterSkinDiv.id = 'admin-add-starter-skin-btn';
-                    starterSkinDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(90deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="icons/tworzenie.png" class="nav-icon"><span class="nav-label">Starter Skin</span></div>`;
+                    starterSkinDiv.innerHTML = `<div class="nav-btn-box" style="filter: hue-rotate(90deg) drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><img src="https://assets-hcp.netlify.app/icons/tworzenie.png" class="nav-icon"><span class="nav-label">Starter Skin</span></div>`;
                     starterSkinDiv.onclick = () => {
                         this.navigationManager.closePanel('more-options-panel');
                         if (this.onAddStarterSkinClick) this.onAddStarterSkinClick();
@@ -728,33 +728,33 @@ export class UIManager {
       if (vipBtn) {
           vipBtn.addEventListener('mousedown', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip2.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip2.png')";
               }
           });
           vipBtn.addEventListener('mouseup', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip1.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip1.png')";
               }
           });
           vipBtn.addEventListener('mouseleave', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip1.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip1.png')";
               }
           });
 
           vipBtn.addEventListener('touchstart', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip2.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip2.png')";
               }
           }, { passive: true });
           vipBtn.addEventListener('touchend', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip1.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip1.png')";
               }
           }, { passive: true });
           vipBtn.addEventListener('touchcancel', () => {
               if (!this.vipManager.isVipActive()) {
-                  vipBtn.style.backgroundImage = "url('icons/icon-vip1.png')";
+                  vipBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-vip1.png')";
               }
           }, { passive: true });
 
