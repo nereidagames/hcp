@@ -286,7 +286,7 @@ export class PlayerController {
             jumpButton.removeEventListener('mouseup', this.handleMouseJumpEnd);
             jumpButton.removeEventListener('mouseleave', this.handleMouseJumpEnd);
         }
-        jumpButton.style.backgroundImage = "url('icons/icon-jump.png')";
+        jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump.png')";
     }
     if (this.joystick) { 
         this.joystick.destroy(); 
@@ -319,7 +319,7 @@ export class PlayerController {
       
       const jumpButton = document.getElementById('jump-button');
       if (jumpButton) {
-          jumpButton.style.backgroundImage = "url('icons/icon-jump.png')";
+          jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump.png')";
       }
 
       if (this.joystick) {
@@ -670,7 +670,7 @@ export class PlayerController {
     if (jumpButton) {
         this.handleMobileJumpStart = (e) => {
             e.preventDefault();
-            jumpButton.style.backgroundImage = "url('icons/icon-jump2.png')";
+            jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump2.png')";
             
             if (this.enabled && this.canJump && this.mode === 'explore') { 
                 this.jump();
@@ -680,7 +680,7 @@ export class PlayerController {
 
         this.handleMobileJumpEnd = (e) => {
             e.preventDefault();
-            jumpButton.style.backgroundImage = "url('icons/icon-jump.png')";
+            jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump.png')";
             this.canJump = true;
         };
 
@@ -689,10 +689,10 @@ export class PlayerController {
         jumpButton.addEventListener('touchcancel', this.handleMobileJumpEnd, { passive: false });
 
         this.handleMouseJumpStart = () => {
-            jumpButton.style.backgroundImage = "url('icons/icon-jump2.png')";
+            jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump2.png')";
         };
         this.handleMouseJumpEnd = () => {
-            jumpButton.style.backgroundImage = "url('icons/icon-jump.png')";
+            jumpButton.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-jump.png')";
         };
 
         jumpButton.addEventListener('mousedown', this.handleMouseJumpStart);
