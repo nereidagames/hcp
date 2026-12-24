@@ -18,6 +18,7 @@ export class AssetLoader {
             pregameScreen: document.getElementById('pregame-screen'),
             pregameBar: document.getElementById('preloader-progress-bar'),
             studioScreen: document.getElementById('studio-screen'),
+            studioBar: document.getElementById('progress-bar-fill-studio'),
             loadingScreen: document.getElementById('loading-screen'),
             loadingBar: document.getElementById('progress-bar-fill-bsp'),
             loadingText: document.getElementById('loading-text-bsp')
@@ -194,6 +195,9 @@ export class AssetLoader {
 
     async runPhase2() {
         this.showElement(this.ui.studioScreen, 'flex');
+        if (this.ui.studioBar) {
+            this.ui.studioBar.style.width = '0%';
+        }
 
         const assets = getPhase2Assets();
         // Dołączamy ewentualne tekstury bloków z BlockManager, gdyby nie było ich w manifeście
@@ -211,7 +215,20 @@ export class AssetLoader {
             assets.push(...unique);
         }
 
-        const result = await this.downloadBatch(assets, null, this.defaultRetries);
+        const result = await this.downloadBatch(
+            assets,
+            (percent) => {
+                if (this.ui.studioBar) {
+                    this.ui.studioBar.style.width = `${percent.toFixed(1)}%`;
+                }
+            },
+            this.defaultRetries
+        );
+
+        if (this.ui.studioBar) {
+            this.ui.studioBar.style.width = '100%';
+        }
+        await this.delay(150);
         await this.fadeOutElement(this.ui.studioScreen, 500);
 
         return result;
