@@ -34,7 +34,7 @@ const TEMPLATE = `
         
         .friends-back-btn {
             width: 50px; height: 50px;
-            background: #e74c3c url('icons/icon-back.png') center/60% no-repeat;
+            background: #e74c3c url('https://assets-hcp.netlify.app/icons/icon-back.png') center/60% no-repeat;
             border: 2px solid white; border-radius: 10px;
             box-shadow: 0 4px 0 #c0392b; cursor: pointer;
             flex-shrink: 0; margin-right: 10px;
@@ -101,7 +101,7 @@ const TEMPLATE = `
         
         .friend-card-body {
             flex: 1; background-color: #54a0ff;
-            background-image: url('icons/avatar_placeholder.png'); 
+            background-image: url('https://assets-hcp.netlify.app/icons/avatar_placeholder.png'); 
             background-size: cover; background-position: center;
             position: relative;
         }
@@ -109,13 +109,13 @@ const TEMPLATE = `
         .vip-badge {
             position: absolute; top: 2px; right: 2px;
             width: 25px; height: 15px;
-            background: url('icons/vip_badge.png') center/contain no-repeat; 
+            background: url('https://assets-hcp.netlify.app/icons/vip_badge.png') center/contain no-repeat; 
         }
         
         .add-friend-btn {
             position: absolute; bottom: 5px; right: 5px;
             width: 30px; height: 30px;
-            background: #2ecc71 url('icons/icon-add-friend.png') center/60% no-repeat;
+            background: #2ecc71 url('https://assets-hcp.netlify.app/icons/icon-add-friend.png') center/60% no-repeat;
             border: 2px solid white; border-radius: 5px;
             box-shadow: 0 2px 0 #27ae60; cursor: pointer;
         }
@@ -131,7 +131,7 @@ const TEMPLATE = `
             font-family: inherit;
         }
         .search-btn {
-            width: 40px; height: 35px; background: #3498db url('icons/szukaj.png') center/60% no-repeat;
+            width: 40px; height: 35px; background: #3498db url('https://assets-hcp.netlify.app/icons/szukaj.png') center/60% no-repeat;
             border-radius: 5px; border: 2px solid white; cursor: pointer;
         }
         .clear-btn {
@@ -153,19 +153,19 @@ const TEMPLATE = `
                     <div id="btn-friends-close-main" class="friends-back-btn"></div>
                     <div class="friends-tabs-container">
                         <div class="friend-nav-tab active" data-target="tab-my-friends">
-                            <div class="tab-icon" style="background-image: url('icons/icon-friends.png');"></div>
+                            <div class="tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-friends.png');"></div>
                             <span class="tab-label">Moi Przyjaciele</span>
                         </div>
                         <div class="friend-nav-tab" data-target="tab-world">
-                            <div class="tab-icon" style="background-image: url('icons/wtymswiecie.png');"></div>
+                            <div class="tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/wtymswiecie.png');"></div>
                             <span class="tab-label">W tym świecie</span>
                         </div>
                         <div class="friend-nav-tab" data-target="tab-games">
-                            <div class="tab-icon" style="background-image: url('icons/grazinnymi.png');"></div>
+                            <div class="tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/grazinnymi.png');"></div>
                             <span class="tab-label">Gra z innymi</span>
                         </div>
                         <div class="friend-nav-tab" data-target="tab-search">
-                            <div class="tab-icon" style="background-image: url('icons/szukaj.png');"></div>
+                            <div class="tab-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/szukaj.png');"></div>
                             <span class="tab-label">Szukaj</span>
                         </div>
                     </div>
@@ -385,7 +385,7 @@ export class FriendsManager {
         const div = document.createElement('div');
         div.className = 'friend-card';
         
-        let avatarUrl = user.current_skin_thumbnail ? `url('${user.current_skin_thumbnail}')` : "url('icons/avatar_placeholder.png')";
+        let avatarUrl = user.current_skin_thumbnail ? `url('${user.current_skin_thumbnail}')` : "url('https://assets-hcp.netlify.app/icons/avatar_placeholder.png')";
         
         div.innerHTML = `
             <div class="friend-card-header">${user.username}</div>
@@ -403,13 +403,13 @@ export class FriendsManager {
                 this.sendFriendRequest(user.id);
             };
         } else if (actionType === 'accept') {
-            actionBtn.style.backgroundImage = "url('icons/icon-check.png')"; 
+            actionBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-check.png')"; 
             actionBtn.onclick = (e) => {
                 e.stopPropagation();
                 this.acceptFriendRequest(user.request_id);
             };
         } else if (actionType === 'chat' || actionType === 'mail') {
-            actionBtn.style.backgroundImage = "url('icons/icon-chat.png')";
+            actionBtn.style.backgroundImage = "url('https://assets-hcp.netlify.app/icons/icon-chat.png')";
             actionBtn.onclick = (e) => {
                 e.stopPropagation();
                 if(this.ui.mailManager) {
