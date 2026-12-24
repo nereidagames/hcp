@@ -5,6 +5,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { createBaseCharacter } from './character.js';
 import { SkinStorage } from './SkinStorage.js';
+import { getAssetUrl } from './Config.js';
 
 export class MultiplayerManager {
   constructor(scene, uiManager, sceneManager, materialsCache, coinManager) {
@@ -15,6 +16,7 @@ export class MultiplayerManager {
     this.coinManager = coinManager;
     
     this.textureLoader = new THREE.TextureLoader();
+    this.textureLoader.setCrossOrigin('anonymous');
     this.remotePlayers = {}; 
     this.ws = null;
     this.myId = null;
@@ -265,13 +267,14 @@ export class MultiplayerManager {
         
         data.skinData.forEach(block => {
             if (!block.texturePath) return;
-            if (!geometriesByTexture[block.texturePath]) geometriesByTexture[block.texturePath] = [];
+            const texUrl = getAssetUrl(block.texturePath);
+            if (!geometriesByTexture[texUrl]) geometriesByTexture[texUrl] = [];
             const geometry = new THREE.BoxGeometry(1, 1, 1);
             geometry.translate(block.x, block.y, block.z);
-            geometriesByTexture[block.texturePath].push(geometry);
+            geometriesByTexture[texUrl].push(geometry);
         });
 
-        for (const [texturePath, geometries] of Object.entries(geometriesByTexture)) {
+        for (const [textureUrl, geometries] of Object.entries(geometriesByTexture)) {
             if (geometries.length === 0) continue;
             
             const mergedGeometry = BufferGeometryUtils.mergeGeometries(geometries);
@@ -279,13 +282,13 @@ export class MultiplayerManager {
 
             if (!mergedGeometry) continue;
 
-            let material = this.materialsCache[texturePath];
+            let material = this.materialsCache[textureUrl];
             if (!material) {
-                const tex = this.textureLoader.load(texturePath);
+                const tex = this.textureLoader.load(textureUrl);
                 tex.magFilter = THREE.NearestFilter; 
                 tex.minFilter = THREE.NearestFilter;
                 material = new THREE.MeshBasicMaterial({ map: tex });
-                this.materialsCache[texturePath] = material;
+                this.materialsCache[textureUrl] = material;
             }
             
             const mesh = new THREE.Mesh(mergedGeometry, material);
