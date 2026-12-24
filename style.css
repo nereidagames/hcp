@@ -11,7 +11,7 @@
 
 * { 
     margin: 0; padding: 0; box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; 
-    cursor: url('icons/cursor.png'), auto;
+    cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
 }
 
 body { 
@@ -53,7 +53,7 @@ body {
     width: 100vw;
     height: 100vh;
     background-color: #000000;
-    background-image: url('icons/pregame-background.png'), url('pregame-background.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/pregame-background.png');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -86,7 +86,7 @@ body {
     width: 100vw;
     height: 100vh;
     background-color: #1a5f7a;
-    background-image: url('icons/game-background.png'), url('game-background.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/game-background.png');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -134,7 +134,7 @@ body {
     position: relative;
     width: 100%;
     height: 34px;
-    background: url('icons/loading/bar-empty.png') no-repeat center / 100% 100%;
+    background: url('https://assets-hcp.netlify.app/icons/loading/bar-empty.png') no-repeat center / 100% 100%;
     container-type: inline-size;
     border-radius: 0;
 }
@@ -158,7 +158,7 @@ body {
     max-width: 86vw;
     width: 100cqw;
     height: 100%;
-    background: url('icons/loading/bar-filled.png') no-repeat center / 100% 100%;
+    background: url('https://assets-hcp.netlify.app/icons/loading/bar-filled.png') no-repeat center / 100% 100%;
 }
 
 @media (max-height: 520px) {
@@ -315,7 +315,7 @@ body {
     position: relative;
     width: 100%;
     height: 26px;
-    background: url('icons/loading/bar-empty.png') no-repeat center / 100% 100%;
+    background: url('https://assets-hcp.netlify.app/icons/loading/bar-empty.png') no-repeat center / 100% 100%;
     container-type: inline-size;
     border-radius: 0;
 }
@@ -339,7 +339,7 @@ body {
     max-width: 80vw;
     width: 100cqw;
     height: 100%;
-    background: url('icons/loading/bar-filled.png') no-repeat center / 100% 100%;
+    background: url('https://assets-hcp.netlify.app/icons/loading/bar-filled.png') no-repeat center / 100% 100%;
 }
 
 .bsp-progress-text {
@@ -568,7 +568,7 @@ canvas { display: block; }
     position: absolute !important; 
     top: 0 !important; left: 0 !important; right: 0 !important; 
     height: calc(76px * var(--ui-scale)) !important; 
-    background-image: url('icons/icon-bar.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-bar.png');
     background-repeat: repeat-x; 
     background-size: auto 100%; 
     background-color: #2c3e50;
@@ -587,7 +587,7 @@ canvas { display: block; }
     left: 0;
     width: calc(76px * var(--ui-scale));
     height: calc(76px * var(--ui-scale));
-    background-image: url('icons/icon-vip1.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-vip1.png');
     background-size: contain;
     background-position: top left;
     background-repeat: no-repeat;
@@ -600,7 +600,7 @@ canvas { display: block; }
 }
 
 #btn-vip-corner:active {
-    background-image: url('icons/icon-vip2.png') !important;
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-vip2.png') !important;
 }
 
 .top-bar-item { 
@@ -884,11 +884,11 @@ canvas { display: block; }
     border: none; 
 }
 .game-btn:active { transform: scale(0.95); }
-.btn-zagraj { background-image: url('icons/icon-play.png'); } 
-.btn-buduj { background-image: url('icons/icon-build.png'); } 
-.btn-kup { background-image: url('icons/icon-shop.png'); } 
-.btn-odkryj { background-image: url('icons/icon-discover.png'); } 
-.btn-wiecej { background-image: url('icons/icon-more.png'); }
+.btn-zagraj { background-image: url('https://assets-hcp.netlify.app/icons/icon-play.png'); } 
+.btn-buduj { background-image: url('https://assets-hcp.netlify.app/icons/icon-build.png'); } 
+.btn-kup { background-image: url('https://assets-hcp.netlify.app/icons/icon-shop.png'); } 
+.btn-odkryj { background-image: url('https://assets-hcp.netlify.app/icons/icon-discover.png'); } 
+.btn-wiecej { background-image: url('https://assets-hcp.netlify.app/icons/icon-more.png'); }
 
 /* ==========================================================================
    ODWZOROWANE 1:1 PASKI STATYSTYK: POZIOM, MONETY, DIAMENTY (PROSTOKĄTNE)
@@ -922,7 +922,7 @@ canvas { display: block; }
     transform: translateY(-50%);
     width: 44px;
     height: 44px;
-    background: url('icons/icon-level.png') center / contain no-repeat;
+    background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center / contain no-repeat;
     z-index: 5;
     display: flex;
     justify-content: center;
@@ -951,11 +951,11 @@ canvas { display: block; }
 }
 
 .coin-icon {
-    background-image: url('icons/icon-coin.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-coin.png');
 }
 
 .diamond-icon {
-    background-image: url('icons/icon-diamond.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-diamond.png');
 }
 
 .hud-bar-pill {
@@ -1040,7 +1040,7 @@ canvas { display: block; }
     height: 52px;
     margin-top: 6px;
     margin-right: 2px;
-    background-image: url('icons/wheelbutton.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/wheelbutton.png');
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -1078,7 +1078,7 @@ canvas { display: block; }
     width: 120px; 
     height: 120px; 
     background-color: transparent; 
-    background-image: url('icons/icon-jump.png'); 
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-jump.png'); 
     background-size: contain; 
     background-position: center; 
     background-repeat: no-repeat; 
@@ -1096,7 +1096,7 @@ canvas { display: block; }
 }
 
 #jump-button:active {
-    background-image: url('icons/icon-jump2.png') !important;
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-jump2.png') !important;
 }
 
 #joystick-zone { 
@@ -1138,7 +1138,7 @@ canvas { display: block; }
     width: 102px; 
     height: 102px; 
     border-radius: 50%;
-    background-image: url('icons/icon-joystick.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-joystick.png');
     background-size: contain;
     background-position: center;
     background-repeat: no-repeat;
@@ -1186,7 +1186,7 @@ canvas { display: block; }
     width: 68px !important;
     height: 68px !important;
     border-radius: 50% !important;
-    background-image: url('icons/icon-joystick.png') !important;
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-joystick.png') !important;
     background-size: contain !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -1404,9 +1404,9 @@ canvas { display: block; }
 
 .btn-bsp-back {
     width: 50px; height: 50px;
-    background: #c0392b url('icons/icon-back.png') center/60% no-repeat;
+    background: #c0392b url('https://assets-hcp.netlify.app/icons/icon-back.png') center/60% no-repeat;
     border: 3px solid white; border-radius: 12px;
-    box-shadow: 0 4px 0 #96281b; cursor: url('icons/cursor.png'), auto;
+    box-shadow: 0 4px 0 #96281b; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
     transition: transform 0.1s;
 }
 .btn-bsp-back:active { transform: translateY(3px); box-shadow: 0 1px 0 #96281b; }
@@ -1418,7 +1418,7 @@ canvas { display: block; }
     color: white; font-family: 'Titan One', cursive; font-size: 18px;
     text-shadow: 1.5px 1.5px 0 #000;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 0 #1e8449; cursor: url('icons/cursor.png'), auto;
+    box-shadow: 0 4px 0 #1e8449; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
     transition: transform 0.1s;
 }
 .btn-bsp-green:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e8449; }
@@ -1438,7 +1438,7 @@ canvas { display: block; }
     background: #3498db; border: 3px solid white; border-radius: 12px;
     color: white; padding: 10px 20px; font-family: 'Titan One', cursive; font-size: 16px;
     text-shadow: 1px 1px 0 #000;
-    box-shadow: 0 4px 0 #2980b9; cursor: url('icons/cursor.png'), auto; margin-bottom: 20px;
+    box-shadow: 0 4px 0 #2980b9; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; margin-bottom: 20px;
 }
 .btn-mode-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 #2980b9; }
 
@@ -1446,7 +1446,7 @@ canvas { display: block; }
     width: 70px; height: 70px;
     background: linear-gradient(to bottom, #74b9ff, #0984e3);
     border: 3px solid white; border-radius: 15px;
-    box-shadow: 0 5px 0 #0c2461; cursor: url('icons/cursor.png'), auto;
+    box-shadow: 0 5px 0 #0c2461; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto;
     display: flex; justify-content: center; align-items: center;
 }
 .btn-tool-main:active { transform: translateY(4px); box-shadow: 0 1px 0 #0c2461; }
@@ -1456,7 +1456,7 @@ canvas { display: block; }
     width: 50px; height: 50px;
     background: #bdc3c7; border: 3px solid white; border-radius: 10px;
     display: flex; justify-content: center; align-items: center;
-    box-shadow: 0 4px 0 #7f8c8d; cursor: url('icons/cursor.png'), auto; font-size: 24px;
+    box-shadow: 0 4px 0 #7f8c8d; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; font-size: 24px;
 }
 .btn-undo-redo:active { transform: translateY(3px); box-shadow: 0 1px 0 #7f8c8d; }
 
@@ -1487,7 +1487,7 @@ canvas { display: block; }
     width: 60px; height: 60px;
     background: #3498db;
     border: 3px solid white; border-radius: 15px;
-    box-shadow: 0 5px 0 #2980b9; cursor: url('icons/cursor.png'), auto; pointer-events: auto;
+    box-shadow: 0 5px 0 #2980b9; cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; pointer-events: auto;
     margin-right: 20px; transition: transform 0.1s;
     display: flex; justify-content: center; align-items: center;
     color: white; font-size: 40px; font-weight: bold;
@@ -1507,7 +1507,7 @@ canvas { display: block; }
     border: 3px solid rgba(255,255,255,0.5); border-radius: 12px;
     background-color: rgba(0,0,0,0.4);
     background-size: cover; background-position: center;
-    cursor: url('icons/cursor.png'), auto; transition: transform 0.1s;
+    cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; transition: transform 0.1s;
 }
 .hotbar-slot.active {
     border-color: #2ecc71; transform: scale(1.1);
@@ -1537,7 +1537,7 @@ canvas { display: block; }
     width: 100%; aspect-ratio: 1;
     background: linear-gradient(to bottom, #4facfe, #00f2fe);
     border: 2px solid white; border-radius: 12px;
-    cursor: url('icons/cursor.png'), auto; display: flex; justify-content: center; align-items: center;
+    cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; display: flex; justify-content: center; align-items: center;
     box-shadow: 0 4px 0 #0984e3; transition: transform 0.1s;
 }
 .tool-icon-btn:active { transform: translateY(3px); box-shadow: 0 0 0 #0984e3; }
@@ -1558,7 +1558,7 @@ canvas { display: block; }
 }
 .block-item, .prefab-item, .part-item { 
     width: 60px; height: 60px; border: 2px solid #ddd; border-radius: 10px; 
-    cursor: url('icons/cursor.png'), auto; background-color: rgba(255,255,255,0.1); flex-shrink: 0;
+    cursor: url('https://assets-hcp.netlify.app/icons/cursor.png'), auto; background-color: rgba(255,255,255,0.1); flex-shrink: 0;
 }
 .part-item, .prefab-item { width: 100%; height: auto; padding: 10px; text-align: left; font-size: 16px; }
 
@@ -1585,7 +1585,7 @@ canvas { display: block; }
     width: 60px;
     height: 60px;
     background-color: #e74c3c;
-    background-image: url('icons/icon-back.png');
+    background-image: url('https://assets-hcp.netlify.app/icons/icon-back.png');
     background-size: 60%;
     background-repeat: no-repeat;
     background-position: center;
@@ -1672,7 +1672,7 @@ canvas { display: block; }
     transform: scale(var(--ui-scale));
     transform-origin: top center;
 }
-.bsp-cup-icon { width: 80px; height: 80px; background: url('icons/icon-level.png') center/contain no-repeat; filter: hue-rotate(45deg); }
+.bsp-cup-icon { width: 80px; height: 80px; background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; filter: hue-rotate(45deg); }
 .bsp-gotowe-text { font-size: 80px; background: linear-gradient(to bottom, #f1c40f, #e67e22); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 4px 4px 0 #c0392b; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5)); }
 .bsp-center-circle { width: 400px; height: 400px; background: rgba(0,0,0,0.5); border-radius: 50%; border: 10px solid #555; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 50px #000; }
 .bsp-finish-flag { font-size: 30px; margin-right: 10px; }
@@ -1681,7 +1681,7 @@ canvas { display: block; }
 .bsp-lbl { color: #a29bfe; text-align: right; width: 55%; text-shadow: 1px 1px 0 #000; }
 .bsp-val { color: white; text-align: left; width: 40%; font-family: monospace; font-weight: bold; }
 .bsp-pb-badge { position: absolute; left: -120px; bottom: 20px; width: 150px; text-align: center; }
-.bsp-pb-icon { width: 100px; height: 100px; background: url('icons/vip_badge.png') center/contain no-repeat; margin: 0 auto; filter: hue-rotate(180deg); }
+.bsp-pb-icon { width: 100px; height: 100px; background: url('https://assets-hcp.netlify.app/icons/vip_badge.png') center/contain no-repeat; margin: 0 auto; filter: hue-rotate(180deg); }
 .bsp-pb-text { color: #00cec9; font-size: 16px; text-shadow: 2px 2px 0 #000; margin-top: 5px; }
 .bsp-map-card { width: 200px; height: 280px; background: #74b9ff; border: 4px solid white; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); }
 .bsp-map-header { background: #0984e3; color: white; text-align: center; padding: 5px; font-size: 14px; text-shadow: 1px 1px 0 #000; }
@@ -1710,7 +1710,7 @@ canvas { display: block; }
 .bsp-box-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; color: white; font-size: 24px; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); }
 .bsp-vip-promo { position: absolute; right: -10px; top: 40%; background: #f39c12; border: 2px solid white; border-radius: 8px; padding: 5px; transform: rotate(-10deg); box-shadow: 2px 2px 5px rgba(0,0,0,0.3); text-align: center; font-size: 10px; color: white; text-shadow: 1px 1px 0 #000; cursor: pointer; }
 .bsp-progress-wrapper { width: 600px; height: 50px; position: relative; display: flex; align-items: center; justify-content: center; margin-top: 20px; }
-.bsp-star-badge { width: 70px; height: 70px; background: url('icons/icon-level.png') center/contain no-repeat; display: flex; justify-content: center; align-items: center; font-size: 24px; color: white; text-shadow: 2px 2px 0 #000; z-index: 2; }
+.bsp-star-badge { width: 70px; height: 70px; background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat; display: flex; justify-content: center; align-items: center; font-size: 24px; color: white; text-shadow: 2px 2px 0 #000; z-index: 2; }
 .bsp-bar-frame { flex: 1; height: 40px; background: rgba(0,0,0,0.5); border: 3px solid #3498db; border-radius: 20px; margin: 0 -15px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .bsp-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: #2ecc71; width: 0%; transition: width 1s ease-out; }
 .bsp-bar-text { position: relative; z-index: 1; color: white; font-size: 14px; text-shadow: 1px 1px 0 #000; }
