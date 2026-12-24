@@ -11,12 +11,12 @@ const DISCOVER_CHOICE_TEMPLATE = `
         <div class="panel-content">
             <h1 class="text-outline" style="color: white; font-size: 48px; margin-bottom: 30px;">Odkryj</h1>
             <div class="nav-grid-container" style="grid-template-columns: repeat(3, 1fr); gap: 20px;">
-                <div class="nav-item" id="btn-disc-blockstars"><div class="nav-btn-box"><img src="icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">BlockStars</span></div></div>
-                <div class="nav-item" id="btn-disc-worlds"><div class="nav-btn-box"><img src="icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Światy</span></div></div>
-                <div class="nav-item" id="btn-disc-parts"><div class="nav-btn-box"><img src="icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Skórki</span></div></div>
-                <div class="nav-item" id="btn-disc-prefabs"><div class="nav-btn-box"><img src="icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Prefabrykaty</span></div></div>
-                <div class="nav-item" id="btn-disc-photos"><div class="nav-btn-box"><img src="icons/icon-more.png" class="nav-icon"><span class="nav-label">Fotki</span></div></div>
-                <div class="nav-item" id="btn-disc-homes"><div class="nav-btn-box"><img src="icons/icon-home.png" class="nav-icon"><span class="nav-label">Domy</span></div></div>
+                <div class="nav-item" id="btn-disc-blockstars"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercube.png" class="nav-icon"><span class="nav-label">BlockStars</span></div></div>
+                <div class="nav-item" id="btn-disc-worlds"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newworld.png" class="nav-icon"><span class="nav-label">Światy</span></div></div>
+                <div class="nav-item" id="btn-disc-parts"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newhypercubepart.png" class="nav-icon"><span class="nav-label">Skórki</span></div></div>
+                <div class="nav-item" id="btn-disc-prefabs"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-newprefab.png" class="nav-icon"><span class="nav-label">Prefabrykaty</span></div></div>
+                <div class="nav-item" id="btn-disc-photos"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-more.png" class="nav-icon"><span class="nav-label">Fotki</span></div></div>
+                <div class="nav-item" id="btn-disc-homes"><div class="nav-btn-box"><img src="https://assets-hcp.netlify.app/icons/icon-home.png" class="nav-icon"><span class="nav-label">Domy</span></div></div>
             </div>
         </div>
     </div>
@@ -128,21 +128,17 @@ export class DiscoverManager {
     constructor(uiManager) {
         this.ui = uiManager;
         
-        // Elementy DOM
         this.choicePanel = null;
         this.discoverPanel = null;
         this.discoverList = null;
         this.discoverTabs = null;
         
-        // Stan
         this.currentType = null;
         this.currentMode = 'all';
         
-        // Callbacki
         this.onWorldSelect = null;
         this.onItemSelect = null;
         
-        // Bindowanie
         this.closeChoicePanel = this.closeChoicePanel.bind(this);
         this.closeDiscoverPanel = this.closeDiscoverPanel.bind(this);
     }
@@ -163,14 +159,12 @@ export class DiscoverManager {
     }
     
     setupEventListeners() {
-        // Zamknięcie panelu wyboru
         if (this.choicePanel) {
             this.choicePanel.addEventListener('click', (e) => {
                 if (e.target === this.choicePanel) this.closeChoicePanel();
             });
         }
         
-        // Zamknięcie panelu odkrywania
         if (this.discoverPanel) {
             this.discoverPanel.addEventListener('click', (e) => {
                 if (e.target === this.discoverPanel) this.closeDiscoverPanel();
@@ -180,7 +174,6 @@ export class DiscoverManager {
             if (closeBtn) closeBtn.onclick = this.closeDiscoverPanel;
         }
         
-        // Przyciski kategorii
         this.bindChoiceButton('btn-disc-blockstars', 'skin');
         this.bindChoiceButton('btn-disc-worlds', 'world');
         this.bindChoiceButton('btn-disc-parts', 'part');
@@ -312,7 +305,6 @@ export class DiscoverManager {
         const title = document.getElementById('discover-panel-title');
         if (title) title.textContent = `Wybierz ${labels[type] || 'Element'}`;
         
-        // Konfiguracja zakładek
         const tabs = document.getElementById('discover-tabs');
         if (tabs) {
             tabs.style.display = 'flex';
@@ -320,7 +312,6 @@ export class DiscoverManager {
             const tabAll = tabs.querySelector('.friends-tab[data-tab="all"]');
             const tabMine = tabs.querySelector('.friends-tab[data-tab="mine"]');
             
-            // Ustaw domyślnie "Wszystkie"
             if (tabAll) tabAll.classList.add('active');
             if (tabMine) tabMine.classList.remove('active');
             
@@ -426,7 +417,6 @@ export class DiscoverManager {
         });
     }
     
-    // Metody pomocnicze dla kompatybilności z ui.js
     showDiscoverPanel(type, category = null) {
         if (type === 'worlds') {
             this.showWorldsPanel(category);
@@ -435,7 +425,6 @@ export class DiscoverManager {
         }
     }
     
-    // Cleanup
     cleanup() {
         if (this.choicePanel) this.choicePanel.remove();
         if (this.discoverPanel) this.discoverPanel.remove();
