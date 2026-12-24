@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { getAssetUrl } from './Config.js';
 
 const LEGS_MODELS = {
     legs_bee_wings: {
@@ -16,6 +17,7 @@ const LEGS_MODELS = {
 class LegsManagerClass {
     constructor() {
         this.loader = new GLTFLoader();
+        this.loader.setCrossOrigin('anonymous');
         this.modelCache = new Map();
         this.pendingLoads = new Map();
         this.defaultLegsId = 'legs_bee_wings';
@@ -35,32 +37,34 @@ class LegsManagerClass {
     }
 
     async getModel(path) {
-        if (this.modelCache.has(path)) {
-            return this.modelCache.get(path);
+        const resolvedPath = getAssetUrl(path);
+
+        if (this.modelCache.has(resolvedPath)) {
+            return this.modelCache.get(resolvedPath);
         }
 
-        if (this.pendingLoads.has(path)) {
-            return this.pendingLoads.get(path);
+        if (this.pendingLoads.has(resolvedPath)) {
+            return this.pendingLoads.get(resolvedPath);
         }
 
         const loadPromise = new Promise((resolve, reject) => {
             this.loader.load(
-                path,
+                resolvedPath,
                 (gltf) => {
-                    this.modelCache.set(path, gltf.scene);
-                    this.pendingLoads.delete(path);
+                    this.modelCache.set(resolvedPath, gltf.scene);
+                    this.pendingLoads.delete(resolvedPath);
                     resolve(gltf.scene);
                 },
                 undefined,
                 (error) => {
-                    this.pendingLoads.delete(path);
-                    console.error(`Błąd wczytywania modelu nóg (${path}):`, error);
+                    this.pendingLoads.delete(resolvedPath);
+                    console.error(`Błąd wczytywania modelu nóg (${resolvedPath}):`, error);
                     reject(error);
                 }
             );
         });
 
-        this.pendingLoads.set(path, loadPromise);
+        this.pendingLoads.set(resolvedPath, loadPromise);
         return loadPromise;
     }
 
