@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BuildCameraController } from './BuildCameraController.js';
 import { WorldStorage } from './WorldStorage.js';
 import { PrefabStorage } from './PrefabStorage.js';
-import { API_BASE_URL, STORAGE_KEYS } from './Config.js';
+import { API_BASE_URL, STORAGE_KEYS, getAssetUrl } from './Config.js';
 
 const BUILD_UI_HTML = `
     <div class="build-top-left">
@@ -33,31 +33,31 @@ const BUILD_UI_HTML = `
         <div class="tools-section">
             <div class="tools-section-title">Narzędzia Łatwe</div>
             <div class="tools-grid">
-                <div class="tool-icon-btn" id="tool-btn-single" title="Pojedynczy"><img src="icons/tool-hand.png" onerror="this.onerror=null; this.src='icons/icon-build.png'" class="tool-icon-img"></div>
-                <div class="tool-icon-btn" id="tool-btn-eraser" title="Gumka"><img src="icons/tool-eraser.png" onerror="this.onerror=null; this.src='icons/icon-back.png'" class="tool-icon-img"></div>
-                <div class="tool-icon-btn"><img src="icons/tool-bucket.png" onerror="this.onerror=null; this.src='icons/icon-shop.png'" class="tool-icon-img"></div>
-                <div class="tool-icon-btn"><img src="icons/tool-swap.png" onerror="this.onerror=null; this.src='icons/icon-restart.png'" class="tool-icon-img"></div>
-                <div class="tool-icon-btn"><img src="icons/tool-grid.png" onerror="this.onerror=null; this.src='icons/icon-smallworld.png'" class="tool-icon-img"></div>
-                <div class="tool-icon-btn"><img src="icons/tool-trash.png" onerror="this.onerror=null; this.src='icons/icon-back.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn" id="tool-btn-single" title="Pojedynczy"><img src="https://assets-hcp.netlify.app/icons/tool-hand.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-build.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn" id="tool-btn-eraser" title="Gumka"><img src="https://assets-hcp.netlify.app/icons/tool-eraser.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-back.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-bucket.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-shop.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-swap.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-restart.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-grid.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-smallworld.png'" class="tool-icon-img"></div>
+                <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-trash.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-back.png'" class="tool-icon-img"></div>
             </div>
         </div>
         <div class="tools-section">
             <div class="tools-section-title">Narzędzia Profesjonalne</div>
             <div class="tools-grid">
-                 <div class="tool-icon-btn"><img src="icons/tool-mound.png" onerror="this.onerror=null; this.src='icons/icon-newworld.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn"><img src="icons/tool-pencil.png" onerror="this.onerror=null; this.src='icons/icon-build.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn"><img src="icons/tool-pipette.png" onerror="this.onerror=null; this.src='icons/icon-more.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn" id="tool-btn-line" title="Linia"><img src="icons/tool-line.png" onerror="this.onerror=null; this.src='icons/icon-jump.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn"><img src="icons/tool-rotate.png" onerror="this.onerror=null; this.src='icons/icon-restart.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn"><img src="icons/tool-box.png" onerror="this.onerror=null; this.src='icons/icon-newprefab.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-mound.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-newworld.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-pencil.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-build.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-pipette.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-more.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn" id="tool-btn-line" title="Linia"><img src="https://assets-hcp.netlify.app/icons/tool-line.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-jump.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-rotate.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-restart.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn"><img src="https://assets-hcp.netlify.app/icons/tool-box.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-newprefab.png'" class="tool-icon-img"></div>
             </div>
         </div>
         <div class="tools-section">
             <div class="tools-section-title" style="color:#f1c40f;">Narzędzia VIP</div>
             <div class="tools-grid">
-                 <div class="tool-icon-btn vip"><img src="icons/tool-tnt.png" onerror="this.onerror=null; this.src='icons/alert.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn vip"><img src="icons/tool-fog.png" onerror="this.onerror=null; this.src='icons/icon-discover.png'" class="tool-icon-img"></div>
-                 <div class="tool-icon-btn vip"><img src="icons/tool-wire.png" onerror="this.onerror=null; this.src='icons/icon-newhypercubepart.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn vip"><img src="https://assets-hcp.netlify.app/icons/tool-tnt.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/alert.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn vip"><img src="https://assets-hcp.netlify.app/icons/tool-fog.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-discover.png'" class="tool-icon-img"></div>
+                 <div class="tool-icon-btn vip"><img src="https://assets-hcp.netlify.app/icons/tool-wire.png" onerror="this.onerror=null; this.src='https://assets-hcp.netlify.app/icons/icon-newhypercubepart.png'" class="tool-icon-img"></div>
             </div>
         </div>
     </div>
@@ -116,6 +116,7 @@ export class BuildManager {
     this.recentBlocks = [];
     
     this.textureLoader = new THREE.TextureLoader(loadingManager);
+    this.textureLoader.setCrossOrigin('anonymous');
     this.materials = {};
 
     this.linePreviewMaterials = {};
@@ -146,36 +147,40 @@ export class BuildManager {
   preloadTextures() {
     const allBlocks = this.blockManager.getAllBlockDefinitions();
     allBlocks.forEach(blockType => {
-      if (!this.materials[blockType.texturePath]) {
-        const texture = this.textureLoader.load(blockType.texturePath);
+      if (!blockType.texturePath) return;
+      const texUrl = getAssetUrl(blockType.texturePath);
+      if (!this.materials[texUrl]) {
+        const texture = this.textureLoader.load(texUrl);
         texture.magFilter = THREE.NearestFilter;
         texture.minFilter = THREE.NearestMipmapNearestFilter;
         texture.anisotropy = 2;
-        this.materials[blockType.texturePath] = new THREE.MeshBasicMaterial({ map: texture });
+        this.materials[texUrl] = new THREE.MeshBasicMaterial({ map: texture });
       }
     });
   }
 
   getLinePreviewMaterial(texturePath) {
-    if (!this.linePreviewMaterials[texturePath]) {
-      const baseMat = this.materials[texturePath];
+    const texUrl = getAssetUrl(texturePath);
+    if (!this.linePreviewMaterials[texUrl]) {
+      const baseMat = this.materials[texUrl];
       const mat = baseMat ? baseMat.clone() : new THREE.MeshBasicMaterial();
       mat.transparent = true;
       mat.opacity = 0.4;
-      this.linePreviewMaterials[texturePath] = mat;
+      this.linePreviewMaterials[texUrl] = mat;
     }
-    return this.linePreviewMaterials[texturePath];
+    return this.linePreviewMaterials[texUrl];
   }
 
   getBlockPreviewMaterial(texturePath) {
-    if (!this.blockPreviewMaterials[texturePath]) {
-      const baseMat = this.materials[texturePath];
+    const texUrl = getAssetUrl(texturePath);
+    if (!this.blockPreviewMaterials[texUrl]) {
+      const baseMat = this.materials[texUrl];
       const mat = baseMat ? baseMat.clone() : new THREE.MeshBasicMaterial();
       mat.transparent = true;
       mat.opacity = 0.5;
-      this.blockPreviewMaterials[texturePath] = mat;
+      this.blockPreviewMaterials[texUrl] = mat;
     }
-    return this.blockPreviewMaterials[texturePath];
+    return this.blockPreviewMaterials[texUrl];
   }
 
   renderBuildUI() {
@@ -207,7 +212,7 @@ export class BuildManager {
 
     if (skyId === 200) {
       const geometry = new THREE.SphereGeometry(500, 60, 40);
-      const texture = this.textureLoader.load('textures/sky/clouds.png');
+      const texture = this.textureLoader.load(getAssetUrl('textures/sky/clouds.png'));
       const material = new THREE.MeshBasicMaterial({
         map: texture,
         side: THREE.BackSide
@@ -344,7 +349,7 @@ export class BuildManager {
       this.recentBlocks.forEach(blockType => {
           const slot = document.createElement('div');
           slot.className = 'hotbar-slot';
-          slot.style.backgroundImage = `url(${blockType.texturePath})`;
+          slot.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           
           if (this.selectedBlockType && this.selectedBlockType.name === blockType.name && this.currentBuildMode === 'block') {
               slot.classList.add('active');
@@ -367,7 +372,7 @@ export class BuildManager {
       filteredBlocks.forEach(blockType => {
           const blockItem = document.createElement('div');
           blockItem.className = 'block-item';
-          blockItem.style.backgroundImage = `url(${blockType.texturePath})`;
+          blockItem.style.backgroundImage = `url(${getAssetUrl(blockType.texturePath)})`;
           blockItem.style.backgroundSize = 'cover';
           if (this.currentBlockCategory === 'addon') blockItem.title = blockType.name;
           blockItem.onclick = () => {
@@ -531,7 +536,7 @@ export class BuildManager {
   placeLine() { 
       this.previewLineGroup.children.forEach(ghost => { 
           const geo = this.sharedBoxGeometry; 
-          const mat = this.materials[this.selectedBlockType.texturePath]; 
+          const mat = this.materials[getAssetUrl(this.selectedBlockType.texturePath)]; 
           const b = new THREE.Mesh(geo, mat); 
           b.userData.name = this.selectedBlockType.name; 
           b.userData.texturePath = this.selectedBlockType.texturePath; 
@@ -566,15 +571,16 @@ export class BuildManager {
                           }
                           if (!texPath) return;
 
+                          const texUrl = getAssetUrl(texPath);
                           const geometry = this.sharedBoxGeometry; 
-                          let material = this.materials[texPath]; 
+                          let material = this.materials[texUrl]; 
                           if(!material){ 
-                              const texture = this.textureLoader.load(texPath); 
+                              const texture = this.textureLoader.load(texUrl); 
                               texture.magFilter = THREE.NearestFilter; 
                               texture.minFilter = THREE.NearestMipmapNearestFilter; 
                               texture.anisotropy = 2; 
                               material = new THREE.MeshBasicMaterial({map: texture}); 
-                              this.materials[texPath] = material; 
+                              this.materials[texUrl] = material; 
                           } 
                           const mesh = new THREE.Mesh(geometry, material); 
                           mesh.position.set(blockData.x, blockData.y, blockData.z); 
@@ -854,7 +860,7 @@ export class BuildManager {
   placeBlock() { 
       if(!this.selectedBlockType || !this.previewBlock) return; 
       const g = this.sharedBoxGeometry; 
-      const m = this.materials[this.selectedBlockType.texturePath]; 
+      const m = this.materials[getAssetUrl(this.selectedBlockType.texturePath)]; 
       const b = new THREE.Mesh(g, m); 
       b.userData.name = this.selectedBlockType.name; 
       b.userData.texturePath = this.selectedBlockType.texturePath; 
@@ -874,7 +880,7 @@ export class BuildManager {
           const p = new THREE.Vector3(d.x, d.y, d.z).add(this.previewPrefab.position); 
           if(Math.abs(p.x) < l && Math.abs(p.z) < l && p.y >= 0){ 
               const g = this.sharedBoxGeometry; 
-              const m = this.materials[d.texturePath]; 
+              const m = this.materials[getAssetUrl(d.texturePath)]; 
               const b = new THREE.Mesh(g, m); 
               b.userData.texturePath = d.texturePath; 
               b.position.copy(p); 
