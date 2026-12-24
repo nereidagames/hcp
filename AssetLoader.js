@@ -1,7 +1,7 @@
 /* PLIK: AssetLoader.js */
 
 import * as THREE from 'three';
-import { LOADING_TEXTS } from './Config.js';
+import { LOADING_TEXTS, getAssetUrl } from './Config.js';
 import { BOOTSTRAP_ASSET, getPhase1Assets, getPhase2Assets } from './AssetManifest.js';
 
 export class AssetLoader {
@@ -12,6 +12,7 @@ export class AssetLoader {
         // Zachowane dla kompatybilności ze SceneManager, BuildManager itd.
         this.loadingManager = new THREE.LoadingManager();
         this.textureLoader = new THREE.TextureLoader(this.loadingManager);
+        this.textureLoader.setCrossOrigin('anonymous');
 
         this.ui = {
             error: document.getElementById('pregame-error'),
@@ -139,7 +140,7 @@ export class AssetLoader {
     }
 
     // =========================================================================
-    // FAZA 0: BLANK SCREEN & WERYFIKACJA STARTOWA
+    // FAZA 0: BLANK SCREEN & WERYFIKJA STARTOWA
     // =========================================================================
 
     async verifyBootstrap(url = BOOTSTRAP_ASSET) {
@@ -163,7 +164,7 @@ export class AssetLoader {
     }
 
     // =========================================================================
-    // FAZA 1: PRELOADER (Skrypty + Ikony)
+    // FAZA 1: PRELOADER (Skrypty lokalne + Ikony z CDN)
     // =========================================================================
 
     async runPhase1(includeOptionalIcons = false) {
@@ -190,7 +191,7 @@ export class AssetLoader {
     }
 
     // =========================================================================
-    // FAZA 2: LOADER / STUDIO SCREEN (Dźwięki, Tekstury, Panoramy, Modele)
+    // FAZA 2: LOADER / STUDIO SCREEN (Dźwięki, Tekstury, Panoramy, Modele z CDN)
     // =========================================================================
 
     async runPhase2() {
@@ -200,15 +201,15 @@ export class AssetLoader {
         }
 
         const assets = getPhase2Assets();
-        // Dołączamy ewentualne tekstury bloków z BlockManager, gdyby nie było ich w manifeście
+        // Dołączamy ewentualne tekstury i modele z BlockManager przez getAssetUrl (bez duplikatów)
         if (this.blockManager && typeof this.blockManager.getAllBlockDefinitions === 'function') {
             const unique = new Set(assets);
             this.blockManager.getAllBlockDefinitions().forEach((block) => {
-                if (block.texturePath && !block.isLegs && !unique.has(block.texturePath)) {
-                    unique.add(block.texturePath);
+                if (block.texturePath && !block.isLegs) {
+                    unique.add(getAssetUrl(block.texturePath));
                 }
-                if (block.modelPath && !unique.has(block.modelPath)) {
-                    unique.add(block.modelPath);
+                if (block.modelPath) {
+                    unique.add(getAssetUrl(block.modelPath));
                 }
             });
             assets.length = 0;
