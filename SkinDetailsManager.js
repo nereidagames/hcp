@@ -80,7 +80,7 @@ const SKIN_DETAILS_TEMPLATE = `
 
         .skin-level-box {
             width: 50px; height: 50px;
-            background: url('icons/icon-level.png') center/contain no-repeat;
+            background: url('https://assets-hcp.netlify.app/icons/icon-level.png') center/contain no-repeat;
             display: flex; justify-content: center; align-items: center;
             font-size: 18px; color: white; text-shadow: 2px 2px 0 #000;
             margin-bottom: 10px;
@@ -94,7 +94,7 @@ const SKIN_DETAILS_TEMPLATE = `
             margin-top: auto;
             border-radius: 0 0 0 20px;
         }
-        .skin-likes-icon { width: 30px; height: 30px; background: url('icons/icon-like.png') center/contain no-repeat; margin-bottom: 5px; }
+        .skin-likes-icon { width: 30px; height: 30px; background: url('https://assets-hcp.netlify.app/icons/icon-like.png') center/contain no-repeat; margin-bottom: 5px; }
         .skin-likes-count { color: white; font-size: 16px; text-shadow: 1px 1px 0 #000; }
 
         .skin-right-panel {
@@ -133,7 +133,7 @@ const SKIN_DETAILS_TEMPLATE = `
         .skin-warning-icon {
             position: absolute; bottom: 10px; left: 150px;
             width: 30px; height: 30px;
-            background: url('icons/alert.png') center/contain no-repeat;
+            background: url('https://assets-hcp.netlify.app/icons/alert.png') center/contain no-repeat;
             opacity: 0.8;
         }
 
@@ -176,19 +176,19 @@ const SKIN_DETAILS_TEMPLATE = `
                 <div class="skin-warning-icon"></div>
                 <div class="skin-right-panel">
                     <div id="skin-btn-share" class="skin-action-btn">
-                        <div class="skin-btn-icon" style="background-image: url('icons/icon-share.png');"></div>
+                        <div class="skin-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-share.png');"></div>
                         <div class="skin-btn-label">Udostępnij</div>
                     </div>
                     <div id="skin-btn-like" class="skin-action-btn">
-                        <div class="skin-btn-icon" style="background-image: url('icons/icon-like.png');"></div>
+                        <div class="skin-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-like.png');"></div>
                         <div class="skin-btn-label">Polub</div>
                     </div>
                     <div id="skin-btn-comment" class="skin-action-btn">
-                        <div class="skin-btn-icon" style="background-image: url('icons/icon-chat.png');"></div>
+                        <div class="skin-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-chat.png');"></div>
                         <div class="skin-btn-label">Komentarze</div>
                     </div>
                     <div id="skin-btn-use" class="skin-action-btn" style="display:none; background: linear-gradient(to bottom, #2ecc71, #27ae60);">
-                        <div class="skin-btn-icon" style="background-image: url('icons/icon-play.png');"></div>
+                        <div class="skin-btn-icon" style="background-image: url('https://assets-hcp.netlify.app/icons/icon-play.png');"></div>
                         <div class="skin-btn-label">Użyj</div>
                     </div>
                 </div>
@@ -471,7 +471,7 @@ export class SkinDetailsManager {
             
             commentDiv.innerHTML = `
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                    <div style="width:30px; height:30px; background-image:url('${comment.current_skin_thumbnail || 'icons/avatar_placeholder.png'}'); background-size:cover; border-radius:50%; border:2px solid white;"></div>
+                    <div style="width:30px; height:30px; background-image:url('${comment.current_skin_thumbnail || 'https://assets-hcp.netlify.app/icons/avatar_placeholder.png'}'); background-size:cover; border-radius:50%; border:2px solid white;"></div>
                     <div style="flex:1;">
                         <span style="color:#f1c40f; font-weight:bold;">${comment.username}</span>
                         <span style="font-size:10px; color:#aaa; margin-left:10px;">${dateStr}</span>
