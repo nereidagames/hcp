@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { LOADING_TEXTS, getAssetUrl } from './Config.js';
 import { BOOTSTRAP_ASSET, getPhase1Assets, getPhase2Assets } from './AssetManifest.js';
 
+const CLOUD_SPRITE_URLS = Array.from(
+    { length: 10 },
+    (_, i) => getAssetUrl(`icons/loading/Cloud${i + 1}.png`)
+);
+
 export class AssetLoader {
     constructor(blockManager, onLoadComplete = null) {
         this.blockManager = blockManager;
@@ -22,10 +27,15 @@ export class AssetLoader {
             studioBar: document.getElementById('progress-bar-fill-studio'),
             loadingScreen: document.getElementById('loading-screen'),
             loadingBar: document.getElementById('progress-bar-fill-bsp'),
-            loadingText: document.getElementById('loading-text-bsp')
+            loadingText: document.getElementById('loading-text-bsp'),
+            cloudsContainer: document.getElementById('clouds-bsp-container') || document.querySelector('.clouds-bsp-container')
         };
 
         this.textInterval = null;
+        this.clouds = [];
+        this.cloudsAnimId = null;
+        this.lastCloudFrameTime = 0;
+
         this.isPhase3Complete = false;
         this.defaultRetries = 2; // 1 pierwsza próba + 2 ponowienia = max 3 podejścia
         this.retryDelayMs = 200;
@@ -38,6 +48,19 @@ export class AssetLoader {
 
     delay(ms) {
         return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    randomBetween(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    pickRandomCloudUrl(excludeUrl = null) {
+        if (CLOUD_SPRITE_URLS.length <= 1) return CLOUD_SPRITE_URLS[0];
+        let url = CLOUD_SPRITE_URLS[Math.floor(Math.random() * CLOUD_SPRITE_URLS.length)];
+        if (excludeUrl && url === excludeUrl) {
+            url = CLOUD_SPRITE_URLS[(CLOUD_SPRITE_URLS.indexOf(url) + 1 + Math.floor(Math.random() * (CLOUD_SPRITE_URLS.length - 1))) % CLOUD_SPRITE_URLS.length];
+        }
+        return url;
     }
 
     /**
@@ -140,7 +163,128 @@ export class AssetLoader {
     }
 
     // =========================================================================
-    // FAZA 0: BLANK SCREEN & WERYFIKJA STARTOWA
+    // ANIMACJA LOSOWYCH CHMUREK W FAZIE 3
+    // =========================================================================
+
+    randomizeCloud(cloud, isInitialSpawn = false, slotIndex = 0, totalCount = 15) {
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const sizeScale = Math.min(1.05, Math.max(0.6, vh / 520));
+
+        // Zróżnicowane rozmiary chmurek (małe w oddali, średnie, większe bliżej)
+        const roll = Math.random();
+        let baseWidth;
+        if (roll < 0.4) {
+            baseWidth = this.randomBetween(55, 95);
+        } else if (roll < 0.8) {
+            baseWidth = this.randomBetween(100, 155);
+        } else {
+            baseWidth = this.randomBetween(160, 225);
+        }
+
+        cloud.width = Math.round(baseWidth * sizeScale);
+        cloud.opacity = Number(this.randomBetween(0.62, 0.96).toFixed(2));
+        cloud.speed = this.randomBetween(15, 42) * (0.75 + (baseWidth / 225) * 0.65);
+
+        const prevSrc = cloud.el.dataset.sprite || null;
+        const nextSrc = this.pickRandomCloudUrl(prevSrc);
+        cloud.el.src = nextSrc;
+        cloud.el.dataset.sprite = nextSrc;
+
+        if (isInitialSpawn) {
+            // Na starcie chmurki są od razu rozrzucone po całym ekranie (lewa, środek, prawa)
+            const bandCount = 5;
+            const band = slotIndex % bandCount;
+            const bandHeight = 86 / bandCount;
+            cloud.topPercent = 3 + band * bandHeight + this.randomBetween(0, bandHeight * 0.85);
+
+            const sliceWidth = (vw + cloud.width * 0.8) / totalCount;
+            cloud.x = -cloud.width * 0.4 + slotIndex * sliceWidth + this.randomBetween(-sliceWidth * 0.4, sliceWidth * 0.4);
+        } else {
+            // Po zniknięciu po prawej stronie wracają z lewej z nowymi losowymi parametrami
+            cloud.topPercent = this.randomBetween(3, 88);
+            cloud.x = -cloud.width - this.randomBetween(20, 220);
+        }
+
+        cloud.el.style.width = `${cloud.width}px`;
+        cloud.el.style.top = `${cloud.topPercent.toFixed(2)}%`;
+        cloud.el.style.opacity = `${cloud.opacity}`;
+        cloud.el.style.transform = `translate3d(${cloud.x.toFixed(1)}px, 0, 0)`;
+    }
+
+    startCloudsAnimation() {
+        this.stopCloudsAnimation();
+
+        const container = this.ui.cloudsContainer || document.getElementById('clouds-bsp-container') || document.querySelector('.clouds-bsp-container');
+        if (!container) return;
+
+        container.innerHTML = '';
+        this.clouds = [];
+
+        const totalCount = (window.innerWidth || 1280) < 600 ? 12 : 16;
+
+        // Wymieszana kolejność indeksów, aby rozkład poziomów był naturalnie losowy
+        const shuffledSlots = Array.from({ length: totalCount }, (_, i) => i);
+        for (let i = shuffledSlots.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledSlots[i], shuffledSlots[j]] = [shuffledSlots[j], shuffledSlots[i]];
+        }
+
+        for (let i = 0; i < totalCount; i++) {
+            const img = document.createElement('img');
+            img.className = 'cloud-bsp';
+            img.alt = '';
+            img.decoding = 'async';
+            container.appendChild(img);
+
+            const cloud = {
+                el: img,
+                x: 0,
+                width: 100,
+                topPercent: 10,
+                speed: 25,
+                opacity: 0.85
+            };
+
+            this.randomizeCloud(cloud, true, shuffledSlots[i], totalCount);
+            this.clouds.push(cloud);
+        }
+
+        this.lastCloudFrameTime = performance.now();
+
+        const tick = (now) => {
+            const dt = Math.min(0.1, Math.max(0, (now - this.lastCloudFrameTime) / 1000));
+            this.lastCloudFrameTime = now;
+
+            const vw = window.innerWidth || 1280;
+
+            for (let i = 0; i < this.clouds.length; i++) {
+                const cloud = this.clouds[i];
+                cloud.x += cloud.speed * dt;
+
+                if (cloud.x > vw + 40) {
+                    this.randomizeCloud(cloud, false);
+                } else {
+                    cloud.el.style.transform = `translate3d(${cloud.x.toFixed(1)}px, 0, 0)`;
+                }
+            }
+
+            this.cloudsAnimId = requestAnimationFrame(tick);
+        };
+
+        this.cloudsAnimId = requestAnimationFrame(tick);
+    }
+
+    stopCloudsAnimation() {
+        if (this.cloudsAnimId) {
+            cancelAnimationFrame(this.cloudsAnimId);
+            this.cloudsAnimId = null;
+        }
+        this.clouds = [];
+    }
+
+    // =========================================================================
+    // FAZA 0: BLANK SCREEN & WERYFIKACJA STARTOWA
     // =========================================================================
 
     async verifyBootstrap(url = BOOTSTRAP_ASSET) {
@@ -153,6 +297,9 @@ export class AssetLoader {
     }
 
     showFatalError(message = null) {
+        this.stopLoadingTextAnimation();
+        this.stopCloudsAnimation();
+
         if (this.ui.pregameScreen) this.ui.pregameScreen.style.display = 'none';
         if (this.ui.studioScreen) this.ui.studioScreen.style.display = 'none';
         if (this.ui.loadingScreen) this.ui.loadingScreen.style.display = 'none';
@@ -243,6 +390,7 @@ export class AssetLoader {
         this.isPhase3Complete = false;
         this.showElement(this.ui.loadingScreen, 'flex');
         this.setPhase3Progress(0);
+        this.startCloudsAnimation();
         this.startLoadingTextAnimation();
     }
 
@@ -288,6 +436,7 @@ export class AssetLoader {
         }
 
         await this.fadeOutElement(this.ui.loadingScreen, 500);
+        this.stopCloudsAnimation();
 
         if (typeof this.onLoadComplete === 'function') {
             this.onLoadComplete();
