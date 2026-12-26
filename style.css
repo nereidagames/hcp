@@ -185,7 +185,7 @@ body {
 }
 
 /* ==========================================================================
-   FAZA 3: GŁÓWNY LOADING SCREEN W STYLU BSP (CHMURKI + PASEK W RAMCE)
+   FAZA 3: GŁÓWNY LOADING SCREEN W STYLU BSP (CHMURKI + DUŻE LOGO + TEKST W PASKU)
    ========================================================================== */
 #loading-screen {
     position: fixed;
@@ -208,7 +208,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, #1a5f7a 0%, #2980b9 50%, #7fb3d5 100%);
+    background: linear-gradient(180deg, #a2e4ff 0%, #7bcaf8 60%, #63b7f4 100%);
     z-index: 1;
 }
 
@@ -225,33 +225,13 @@ body {
 
 .cloud-bsp {
     position: absolute;
+    left: 0;
+    height: auto;
     object-fit: contain;
-    animation: move-cloud-bsp linear infinite;
-}
-
-.cloud-bsp-1 { width: 80px; top: 5%; left: -80px; animation-duration: 35s; animation-delay: 0s; opacity: 0.9; }
-.cloud-bsp-2 { width: 150px; top: 12%; left: -150px; animation-duration: 45s; animation-delay: -5s; opacity: 0.8; }
-.cloud-bsp-3 { width: 60px; top: 20%; left: -60px; animation-duration: 28s; animation-delay: -2s; opacity: 0.85; }
-.cloud-bsp-4 { width: 200px; top: 28%; left: -200px; animation-duration: 50s; animation-delay: -8s; opacity: 0.7; }
-.cloud-bsp-5 { width: 100px; top: 35%; left: -100px; animation-duration: 38s; animation-delay: -12s; opacity: 0.9; }
-.cloud-bsp-6 { width: 180px; top: 45%; left: -180px; animation-duration: 42s; animation-delay: -3s; opacity: 0.75; }
-.cloud-bsp-7 { width: 70px; top: 52%; left: -70px; animation-duration: 32s; animation-delay: -7s; opacity: 0.8; }
-.cloud-bsp-8 { width: 220px; top: 60%; left: -220px; animation-duration: 55s; animation-delay: -15s; opacity: 0.6; }
-.cloud-bsp-9 { width: 120px; top: 68%; left: -120px; animation-duration: 36s; animation-delay: -10s; opacity: 0.7; }
-.cloud-bsp-10 { width: 160px; top: 78%; left: -160px; animation-duration: 48s; animation-delay: -18s; opacity: 0.65; }
-.cloud-bsp-11 { width: 90px; top: 82%; left: -90px; animation-duration: 40s; animation-delay: -6s; opacity: 0.75; }
-.cloud-bsp-12 { width: 140px; top: 88%; left: -140px; animation-duration: 44s; animation-delay: -1s; opacity: 0.7; }
-.cloud-bsp-13 { width: 110px; top: 15%; left: 20vw; animation-duration: 52s; animation-delay: -20s; opacity: 0.8; }
-.cloud-bsp-14 { width: 170px; top: 40%; left: 60vw; animation-duration: 38s; animation-delay: -14s; opacity: 0.7; }
-.cloud-bsp-15 { width: 130px; top: 70%; left: 30vw; animation-duration: 46s; animation-delay: -9s; opacity: 0.75; }
-
-@keyframes move-cloud-bsp {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(calc(100vw + 300px));
-    }
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .loading-content-bsp {
@@ -260,47 +240,48 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     text-align: center;
     width: 100%;
     height: 100%;
-    padding: 15px;
+    padding: 4vh 20px 7vh;
 }
 
 .bsp-logo {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
     width: 100%;
+    min-height: 0;
     margin: 0;
     animation: logo-pulse 2s ease-in-out infinite;
 }
 
 #loading-logo-bsp {
     width: auto;
-    max-width: 440px;
-    max-height: 180px;
+    max-width: min(640px, 78vw);
+    max-height: 62vh;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(0 0 15px rgba(255,255,255,0.5));
+    filter: drop-shadow(0 6px 18px rgba(0, 80, 140, 0.25));
 }
 
 @keyframes logo-pulse {
     0%, 100% {
         transform: scale(1);
-        filter: drop-shadow(0 0 5px rgba(255,255,255,0.3));
     }
     50% {
-        transform: scale(1.06);
-        filter: drop-shadow(0 0 25px rgba(255,255,255,0.9));
+        transform: scale(1.04);
     }
 }
 
 .bsp-progress-container {
-    width: 380px;
-    max-width: 80vw;
+    width: 440px;
+    max-width: 78vw;
     text-align: center;
     margin-top: 16px;
+    flex-shrink: 0;
 }
 
 .bsp-progress-border {
@@ -308,13 +289,13 @@ body {
     border: none;
     padding: 0;
     border-radius: 0;
-    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
+    filter: drop-shadow(0 4px 10px rgba(0, 60, 110, 0.28));
 }
 
 .bsp-progress-bar {
     position: relative;
     width: 100%;
-    height: 26px;
+    height: 32px;
     background: url('https://assets-hcp.netlify.app/icons/loading/bar-empty.png') no-repeat center / 100% 100%;
     container-type: inline-size;
     border-radius: 0;
@@ -328,6 +309,7 @@ body {
     height: 100%;
     overflow: hidden;
     transition: width 0.3s ease-out;
+    z-index: 1;
 }
 
 .bsp-progress-fill::before {
@@ -335,66 +317,83 @@ body {
     position: absolute;
     top: 0;
     left: 0;
-    width: 380px;
-    max-width: 80vw;
+    width: 440px;
+    max-width: 78vw;
     width: 100cqw;
     height: 100%;
     background: url('https://assets-hcp.netlify.app/icons/loading/bar-filled.png') no-repeat center / 100% 100%;
 }
 
 .bsp-progress-text {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
     font-family: 'Titan One', cursive;
+    font-weight: normal;
     font-size: 14px;
-    color: white;
-    margin-top: 10px;
-    text-shadow: 2px 2px 0 #000;
-    letter-spacing: 1px;
+    line-height: 1;
+    color: #92fa64;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
 }
 
 @media (max-height: 520px) {
     .loading-content-bsp {
-        padding: 5px 10px;
+        padding: 2vh 16px 6vh;
     }
 
     #loading-logo-bsp {
-        max-height: 110px;
-        max-width: 250px;
+        max-height: 64vh;
+        max-width: min(460px, 74vw);
     }
 
     .bsp-progress-container {
-        width: 290px;
-        max-width: 75vw;
-        margin-top: 8px;
+        width: 340px;
+        max-width: 72vw;
+        margin-top: 10px;
     }
 
     .bsp-progress-bar {
-        height: 22px;
+        height: 28px;
     }
 
     .bsp-progress-text {
-        font-size: 11px;
-        margin-top: 6px;
+        font-size: 12px;
+        padding: 0 10px;
     }
 }
 
 @media (max-height: 380px) {
+    .loading-content-bsp {
+        padding: 2vh 12px 5vh;
+    }
+
     #loading-logo-bsp {
-        max-height: 85px;
-        max-width: 210px;
+        max-height: 62vh;
+        max-width: min(360px, 68vw);
     }
 
     .bsp-progress-container {
-        width: 260px;
-        margin-top: 5px;
+        width: 300px;
+        max-width: 70vw;
+        margin-top: 8px;
     }
 
     .bsp-progress-bar {
-        height: 19px;
+        height: 25px;
     }
 
     .bsp-progress-text {
-        font-size: 10px;
-        margin-top: 4px;
+        font-size: 11px;
+        padding: 0 8px;
     }
 }
 
